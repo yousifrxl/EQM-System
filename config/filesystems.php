@@ -33,7 +33,7 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => false, // photos are served by PhotoController after a permission check
+            'serve' => false, // photos are sent by the controllers after a permission check
             'throw' => false,
             'report' => false,
         ],

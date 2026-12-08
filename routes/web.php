@@ -4,6 +4,7 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\MaintenanceRequestController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
@@ -47,4 +48,16 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('equipment/{equipment}', [EquipmentController::class, 'show'])->name('equipment.show');
         Route::get('equipment/{equipment}/photo', [EquipmentController::class, 'photo'])->name('equipment.photo');
     });
+
+    // Fault reports. The "create" route must come before "{request}".
+    Route::middleware('role:DepartmentStaff')->group(function () {
+        Route::get('requests/create', [MaintenanceRequestController::class, 'create'])->name('requests.create');
+        Route::post('requests', [MaintenanceRequestController::class, 'store'])->name('requests.store');
+    });
+    Route::get('requests', [MaintenanceRequestController::class, 'index'])->name('requests.index')
+        ->middleware('role:DepartmentStaff,MaintenanceOfficer');
+    Route::get('requests/{request}', [MaintenanceRequestController::class, 'show'])->name('requests.show')
+        ->middleware('role:DepartmentStaff,MaintenanceOfficer,HospitalManagement');
+    // Record-level check in MaintenanceRequestPolicy::view.
+    Route::get('photos/{attachment}', [MaintenanceRequestController::class, 'photo'])->name('requests.photo');
 });
