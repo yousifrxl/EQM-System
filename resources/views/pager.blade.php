@@ -1,6 +1,6 @@
 @if ($paginator->total())
-    <p class="pager">{{ $paginator->firstItem() }} to {{ $paginator->lastItem() }} of {{ $paginator->total() }}
-        @if (! $paginator->onFirstPage())<a href="{{ $paginator->previousPageUrl() }}" rel="prev">Previous</a>@endif
-        @if ($paginator->hasMorePages())<a href="{{ $paginator->nextPageUrl() }}" rel="next">Next</a>@endif
-    </p>
+    <div class="pager"><span>{{ $paginator->firstItem() }} to {{ $paginator->lastItem() }} of {{ $paginator->total() }}</span>
+        @if (! $paginator->onFirstPage())<a class="button" href="{{ $paginator->previousPageUrl() }}" rel="prev">Previous</a>@endif
+        @if ($paginator->hasMorePages())<a class="button" href="{{ $paginator->nextPageUrl() }}" rel="next">Next</a>@endif
+    </div>
 @endif

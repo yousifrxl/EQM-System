@@ -15,7 +15,7 @@
         'aria-invalid' => $errors->has($name) ? 'true' : null,
     ]);
 @endphp
-<div class="line">
+<div @class(['line', 'tick' => $type === 'checkbox'])>
     <label for="{{ $name }}">{{ $label }}@if ($required)<span class="star" aria-hidden="true"> *</span>@endif</label>
     <div>
         @if ($type === 'select')

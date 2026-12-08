@@ -6,6 +6,8 @@
     // A page that is not in the menu itself marks the list it belongs to.
     $page = request()->route()->getName();
     $current = array_key_exists($page, $menu) ? $page : Str::replace('review', 'requests', Str::before($page, '.')).'.index';
+    // The search box opens the main list of each role.
+    $search = collect(['requests.index' => 'Search requests', 'equipment.index' => 'Search equipment', 'users.index' => 'Search users'])->intersectByKeys($menu);
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -17,37 +19,52 @@
 </head>
 <body>
 <a class="visually-hidden-focusable skip" href="#main">Skip to content</a>
-<header class="navbar navbar-expand-md">
-    <a class="name" href="{{ route('home') }}"><b>MEMS</b> <span>{{ config('mems.hospital') }}</span></a>
-    <button class="menu-button" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false">Menu</button>
-    <nav class="collapse navbar-collapse" id="menu" aria-label="Main">
-        <ul>
-            @foreach ($menu as $route => $label)
-                <li><a href="{{ route($route) }}" @if ($route === $current) aria-current="page" @endif>{{ $label }}</a></li>
-            @endforeach
-        </ul>
-        <ul class="person">
-            <li><a href="{{ route('notifications.index') }}" aria-label="Notifications, {{ $unread }} unread" @if ($page === 'notifications.index') aria-current="page" @endif>Notifications @if ($unread)<b>{{ $unread }}</b>@endif</a></li>
-            <li><a href="{{ route('password.edit') }}" title="{{ $user->role->label() }}. Change password" @if ($page === 'password.edit') aria-current="page" @endif>{{ $user->full_name }}</a></li>
-            <li><form method="post" action="{{ route('logout') }}">@csrf<button type="submit">Sign out</button></form></li>
-        </ul>
-    </nav>
-</header>
-
-<main id="main">
-    @if (session('status'))
-        <p class="message" role="status">{{ session('status') }}</p>
-    @endif
-    @if ($errors->any())
-        <p class="message error" role="alert">{{ $errors->first('action') ?: 'Not saved. Correct the marked fields and try again.' }}</p>
-    @endif
-    <div class="heading">
-        <h1>{{ $title }}</h1>
-        @if ($subtitle)<p>{{ $subtitle }}</p>@endif
-        @isset($actions)<div class="right">{{ $actions }}</div>@endisset
+<div class="frame">
+    <div class="side offcanvas-lg offcanvas-start" id="menu" tabindex="-1" aria-label="Menu">
+        <div class="side-inner">
+            <a class="name" href="{{ route('home') }}">{{ config('mems.hospital') }}<span>Equipment maintenance</span></a>
+            <nav aria-label="Main">
+                <ul>
+                    @foreach ($menu as $route => [$label, $icon])
+                        <li><a href="{{ route($route) }}" @if ($route === $current) aria-current="page" @endif><x-icon :name="$icon" />{{ $label }}</a></li>
+                    @endforeach
+                </ul>
+            </nav>
+            <div class="person">
+                <a href="{{ route('password.edit') }}" title="Change password">{{ $user->full_name }}<span>{{ $user->role->label() }}</span></a>
+                <form method="post" action="{{ route('logout') }}">@csrf<button class="icon-button" type="submit" title="Sign out" aria-label="Sign out"><x-icon name="logout" /></button></form>
+            </div>
+        </div>
     </div>
-    {{ $slot }}
-</main>
-<footer>This system records maintenance information only. It does not replace technical inspection, calibration, repair or safety approval by qualified personnel.</footer>
+    <div>
+        <header class="strip">
+            <button class="icon-button menu-button" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-controls="menu" aria-label="Open menu"><x-icon name="menu-2" /></button>
+            @if ($search->isNotEmpty() && $page !== $search->keys()->first())
+                <form class="search" action="{{ route($search->keys()->first()) }}" role="search"><x-icon name="search" /><input type="search" name="q" placeholder="{{ $search->first() }}" aria-label="{{ $search->first() }}"></form>
+            @endif
+            <a class="icon-button bell" href="{{ route('notifications.index') }}" aria-label="Notifications, {{ $unread }} unread" title="Notifications" @if ($page === 'notifications.index') aria-current="page" @endif><x-icon name="bell" />@if ($unread)<b>{{ $unread > 99 ? '99+' : $unread }}</b>@endif</a>
+        </header>
+        <main id="main">
+            @if ($errors->any())
+                <p class="message error" role="alert">{{ $errors->first('action') ?: 'Not saved. Correct the marked fields and try again.' }}</p>
+            @endif
+            <div class="heading">
+                <h1>{{ $title }}</h1>
+                @if ($subtitle)<p>{{ $subtitle }}</p>@endif
+                @isset($state){{ $state }}@endisset
+                @isset($actions)<div class="right">{{ $actions }}</div>@endisset
+            </div>
+            {{ $slot }}
+        </main>
+        <footer>This system records maintenance information only. It does not replace technical inspection, calibration, repair or safety approval by qualified personnel.</footer>
+    </div>
+</div>
+@if (session('status'))
+    <p class="toast-note" role="status" data-fades><x-icon name="check" />{{ session('status') }}</p>
+@endif
+<dialog id="confirm" aria-labelledby="confirm-question">
+    <p id="confirm-question"></p>
+    <form class="buttons" method="dialog"><button value="no">Cancel</button><button class="main" value="yes"></button></form>
+</dialog>
 </body>
 </html>

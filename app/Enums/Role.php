@@ -28,35 +28,35 @@ enum Role: string
         };
     }
 
-    /** @return array<string, string> Menu in the top bar: route name => label. */
+    /** @return array<string, array{string, string}> Side menu: route name => label and icon. */
     public function menu(): array
     {
         return match ($this) {
             self::SystemAdministrator => [
-                'users.index' => 'Users',
-                'departments.index' => 'Departments',
-                'audit.index' => 'Audit log',
+                'users.index' => ['Users', 'users'],
+                'departments.index' => ['Departments', 'building-hospital'],
+                'audit.index' => ['Audit log', 'history'],
             ],
             self::DepartmentStaff => [
-                'requests.index' => 'Requests',
-                'requests.create' => 'Report a fault',
+                'requests.index' => ['Requests', 'clipboard-list'],
+                'requests.create' => ['Report a fault', 'alert-triangle'],
             ],
             self::MaintenanceOfficer => [
-                'dashboard' => 'Today',
-                'requests.index' => 'Requests',
-                'equipment.index' => 'Equipment',
-                'schedules.index' => 'Preventive',
-                'parts.index' => 'Parts',
-                'reports.index' => 'Reports',
+                'dashboard' => ['Today', 'inbox'],
+                'requests.index' => ['Requests', 'clipboard-list'],
+                'equipment.index' => ['Equipment', 'device-heart-monitor'],
+                'schedules.index' => ['Preventive', 'calendar-event'],
+                'parts.index' => ['Parts', 'package'],
+                'reports.index' => ['Reports', 'chart-bar'],
             ],
             self::Technician => [
-                'tasks.index' => 'Repairs',
-                'schedules.index' => 'Preventive',
+                'tasks.index' => ['Repairs', 'tool'],
+                'schedules.index' => ['Preventive', 'calendar-event'],
             ],
             self::HospitalManagement => [
-                'dashboard' => 'Overview',
-                'reports.index' => 'Reports',
-                'equipment.index' => 'Equipment',
+                'dashboard' => ['Overview', 'inbox'],
+                'reports.index' => ['Reports', 'chart-bar'],
+                'equipment.index' => ['Equipment', 'device-heart-monitor'],
             ],
         };
     }

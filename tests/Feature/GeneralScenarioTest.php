@@ -53,7 +53,7 @@ class GeneralScenarioTest extends TestCase
         // The employee signs in, selects the device, describes the problem, attaches a photo and submits.
         $this->post(route('logout'));
         $this->post(route('login'), ['email' => $employee->email, 'password' => 'password1']);
-        $this->followingRedirects()->get('/')->assertSee('Requests from my department');
+        $this->followingRedirects()->get('/')->assertSee('Report a fault');
         $this->followRedirects($this->post(route('requests.store'), [
             'equipment_id' => $xray->id, 'description' => 'Powered on, but images do not appear on the screen.', 'device_unusable' => 1, 'photos' => [$this->png()],
         ]))->assertSee('REQ-2026-0001')->assertSee('The maintenance officer has been notified');

@@ -1,4 +1,4 @@
-<x-plain title="Sign in" heading="Medical equipment maintenance">
+<x-plain title="Sign in">
     <form method="post" action="{{ route('login') }}">
         @csrf
         <x-field label="Email" name="email" type="email" required autofocus autocomplete="username" />

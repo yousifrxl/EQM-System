@@ -1,5 +1,5 @@
 {{-- A page without the menu: sign-in and errors --}}
-@props(['title', 'heading' => null])
+@props(['title'])
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,9 +9,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="sign-in">
-<header class="navbar"><span class="name"><b>MEMS</b> {{ config('mems.hospital') }}</span></header>
 <main>
-    <h1>{{ $heading ?? $title }}</h1>
+    <div class="name">{{ config('mems.hospital') }}<span>Equipment maintenance</span></div>
+    <h1>{{ $title }}</h1>
     {{ $slot }}
 </main>
 </body>
