@@ -48,14 +48,4 @@ enum RequestStatus: string
     {
         return [self::Submitted, self::UnderReview, self::Assigned, self::InProgress];
     }
-
-    public function tone(): string
-    {
-        return match ($this) {
-            self::Submitted, self::UnderReview => 'info',
-            self::Assigned, self::InProgress => 'warn',
-            self::Complete => 'ok',
-            self::Closed => 'neutral',
-        };
-    }
 }

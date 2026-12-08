@@ -1,35 +1,29 @@
-{{-- Timeline rows built by App\Services\EquipmentHistory --}}
-@props(['entries', 'compact' => false])
-<div class="table-wrap">
-    <table class="table">
-        <thead><tr><th>Date</th><th>Type</th><th>Technician</th><th>Summary</th>@unless ($compact)<th>Parts used</th><th>Request</th>@endunless</tr></thead>
+{{-- Rows built by App\Services\EquipmentHistory --}}
+@props(['entries', 'requests' => false])
+@if (count($entries) === 0)
+    <p class="none">No earlier work recorded.</p>
+@else
+    <div class="scroll"><table>
+        <thead><tr><th>Date</th><th>Type</th><th>Fault</th><th>Work done</th><th>Parts</th><th>Technician</th>@if ($requests)<th>Request</th>@endif</tr></thead>
         <tbody>
-        @forelse ($entries as $entry)
+        @foreach ($entries as $entry)
             <tr>
-                <td class="code">{{ $entry['date']->format('j M Y') }}</td>
+                <td class="fixed">{{ $entry['date']->format('j M Y') }}</td>
                 <td>{{ $entry['type'] }}</td>
-                <td>{{ $entry['technician'] ?? '—' }}</td>
-                <td>
-                    @if ($entry['fault'])<div>{{ $entry['fault'] }}</div>@endif
-                    @if ($entry['work'])<div @class(['text-muted' => $entry['fault']])>{{ $entry['work'] }}</div>@endif
-                </td>
-                @unless ($compact)
-                    <td>{{ $entry['parts'] ?: '—' }}</td>
-                    <td>
+                <td class="long">{{ $entry['fault'] }}</td>
+                <td class="long">{{ $entry['work'] }}</td>
+                <td>{{ $entry['parts'] }}</td>
+                <td>{{ $entry['technician'] }}</td>
+                @if ($requests)
+                    <td class="fixed">
                         @if ($entry['request'])
-                            @if (! auth()->user()->hasRole(App\Enums\Role::Technician))
-                                <a class="code" href="{{ route('requests.show', $entry['request']) }}">{{ $entry['request']->request_no }}</a>
-                            @else
-                                <span class="code">{{ $entry['request']->request_no }}</span>
-                            @endif
-                            <x-badge :of="$entry['status']" />
-                        @else — @endif
+                            @if (auth()->user()->hasRole(App\Enums\Role::Technician)){{ $entry['request']->request_no }}@else<a href="{{ route('requests.show', $entry['request']) }}">{{ $entry['request']->request_no }}</a>@endif
+                            <span class="quiet">{{ $entry['status']->label() }}</span>
+                        @endif
                     </td>
-                @endunless
+                @endif
             </tr>
-        @empty
-            <tr><td colspan="{{ $compact ? 4 : 6 }}" class="empty">No maintenance recorded yet.</td></tr>
-        @endforelse
+        @endforeach
         </tbody>
-    </table>
-</div>
+    </table></div>
+@endif

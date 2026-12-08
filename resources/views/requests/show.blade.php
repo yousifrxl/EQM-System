@@ -1,99 +1,114 @@
-<x-layout :title="$request->request_no" :subtitle="$request->equipment->title().' · '.$request->equipment->department->name">
+@php
+    use App\Enums\RequestStatus;
+    use App\Enums\Role;
+    $viewer = auth()->user();
+    $device = $request->equipment;
+    $task = $request->currentTask;
+@endphp
+<x-layout :title="'Request '.$request->request_no" :subtitle="$request->wasRejected() ? 'Rejected' : $request->status->label()">
     <x-slot:actions>
-        @if (auth()->user()->hasRole(App\Enums\Role::MaintenanceOfficer))
+        @if ($viewer->hasRole(Role::MaintenanceOfficer))
             @switch ($request->status)
-                @case (App\Enums\RequestStatus::Submitted)
-                    <form method="post" action="{{ route('review.start', $request) }}">@csrf<button class="btn btn-primary" type="submit">Start review</button></form>
+                @case (RequestStatus::Submitted)
+                    <form method="post" action="{{ route('review.start', $request) }}">@csrf<button class="main" type="submit">Start review</button></form>
                     @break
-                @case (App\Enums\RequestStatus::UnderReview)
-                    <a class="btn btn-primary" href="{{ route('review.edit', $request) }}">Continue review</a>
+                @case (RequestStatus::UnderReview)
+                    <a class="button main" href="{{ route('review.edit', $request) }}">Continue review</a>
                     @break
-                @case (App\Enums\RequestStatus::Assigned)
-                @case (App\Enums\RequestStatus::InProgress)
-                    <a class="btn btn-quiet" href="{{ route('review.edit', $request) }}">Reassign</a>
+                @case (RequestStatus::Assigned)
+                @case (RequestStatus::InProgress)
+                    <a class="button" href="{{ route('review.edit', $request) }}">Reassign</a>
                     @break
-                @case (App\Enums\RequestStatus::Complete)
-                    <a class="btn btn-quiet" href="{{ route('review.edit', $request) }}">Send back for repair</a>
+                @case (RequestStatus::Complete)
+                    <a class="button" href="{{ route('review.edit', $request) }}">Send back for repair</a>
                     @break
             @endswitch
         @endif
         @can('close', $request)
             <form method="post" action="{{ route('requests.close', $request) }}" data-confirm="Confirm that the device works and close {{ $request->request_no }}?">
                 @csrf @method('patch')
-                <button class="btn btn-primary" type="submit">Confirm and close request</button>
+                <button class="main" type="submit">Confirm and close request</button>
             </form>
         @endcan
     </x-slot>
 
-    <section class="panel">
-        <x-progress-steps :status="$request->status" />
-        @if ($request->wasRejected())
-            <p class="notice notice-neutral">This request was closed without a repair. Reason: {{ $request->latestLog?->note }}</p>
-        @elseif ($request->isWaitingForInfo())
-            <p class="notice notice-warn">The maintenance officer needs more information: <strong>{{ $request->latestLog->note }}</strong></p>
-        @endif
-        <div class="row">
-            <div class="col-lg-6">
-                <dl class="facts">
-                    <dt>Equipment</dt><dd>{{ $request->equipment->title() }} ({{ $request->equipment->asset_code }})</dd>
-                    <dt>Reported by</dt><dd>{{ $request->reporter->full_name }}, {{ $request->reported_at->format('j M Y H:i') }}</dd>
-                    <dt>Priority</dt><dd><x-badge :of="$request->priority" /></dd>
-                    <dt>Technician</dt><dd>{{ $request->currentTask?->technician->full_name ?? 'Not assigned yet' }}</dd>
-                    @if ($request->currentTask?->target_completion_date)
-                        <dt>Target date</dt><dd>{{ $request->currentTask->target_completion_date->format('j M Y') }}</dd>
-                    @endif
-                    <dt>Last update</dt><dd>{{ $request->latestLog?->changed_at->format('j M Y H:i') }}</dd>
-                </dl>
-            </div>
-            <div class="col-lg-6">
-                <h3 class="mt-0">Fault description</h3>
-                <p class="prose">{{ $request->description }}</p>
-                <x-photos :attachments="$request->attachments" />
-            </div>
-        </div>
-        @if ($request->currentTask?->work_performed)
-            <h3>Work performed</h3>
-            <p class="prose">{{ $request->currentTask->work_performed }}</p>
-            @if ($request->currentTask->test_result)<p class="prose"><span class="text-muted">Test result:</span> {{ $request->currentTask->test_result }}</p>@endif
-        @endif
-    </section>
+    <x-progress :request="$request" />
+
+    @if ($request->wasRejected())
+        <p class="message note">Closed without a repair. Reason: {{ $request->latestLog?->note }}</p>
+    @elseif ($request->isWaitingForInfo())
+        <p class="message note">The maintenance officer asks: <strong>{{ $request->latestLog->note }}</strong></p>
+    @endif
 
     @can('respond', $request)
-        <form class="panel" method="post" action="{{ route('requests.respond', $request) }}" enctype="multipart/form-data">
-            @csrf
-            <h2>Send the missing information</h2>
-            <div class="row">
-                <div class="col-lg-6"><x-field label="Your answer" name="answer" type="textarea" rows="5" maxlength="500" required /></div>
-                <div class="col-lg-6"><x-photo-upload label="More photos (optional)" /></div>
-            </div>
-            <button class="btn btn-primary" type="submit">Send answer</button>
-        </form>
+        <section>
+            <h2>Your answer</h2>
+            <form method="post" action="{{ route('requests.respond', $request) }}" enctype="multipart/form-data">
+                @csrf
+                <x-field label="Answer" name="answer" type="textarea" rows="4" maxlength="500" required />
+                <x-photo-upload label="More photos" />
+                <div class="buttons"><button class="main" type="submit">Send answer</button></div>
+            </form>
+        </section>
     @endcan
 
+    <section>
+        <h2>Device</h2>
+        <dl>
+            <x-fact label="Device">@if ($viewer->hasRole(Role::DepartmentStaff)){{ $device->title() }}@else<a href="{{ route('equipment.show', $device) }}">{{ $device->title() }}</a>@endif {{ $device->asset_code }}</x-fact>
+            <x-fact label="Where">{{ collect([$device->department->name, $device->location])->filter()->implode(', ') }}</x-fact>
+        </dl>
+    </section>
+
+    <section>
+        <h2>Fault</h2>
+        <dl>
+            <x-fact label="Description">{{ $request->description }}</x-fact>
+            <x-fact label="Reported">{{ $request->reported_at->format('j M Y, H:i') }} by {{ $request->reporter->full_name }}</x-fact>
+            <x-fact label="Priority"><x-priority :request="$request" /></x-fact>
+        </dl>
+        <x-photos :attachments="$request->attachments" />
+    </section>
+
+    @unless ($request->wasRejected())
+        <section>
+            <h2>Repair</h2>
+            @if ($task)
+                <dl>
+                    <x-fact label="Technician">{{ $task->technician->full_name }}</x-fact>
+                    <x-fact label="Finish by">{{ $task->target_completion_date?->format('j M Y') }}</x-fact>
+                    <x-fact label="Work done">{{ $task->work_performed }}</x-fact>
+                    <x-fact label="Test result">{{ $task->test_result }}</x-fact>
+                </dl>
+            @else
+                <p class="none">Not assigned yet.</p>
+            @endif
+        </section>
+    @endunless
+
     @if ($request->tasks->count() > 1)
-        <section class="panel">
+        <section>
             <h2>Earlier assignments</h2>
-            <div class="table-wrap"><table class="table">
-                <thead><tr><th>Assigned</th><th>Technician</th><th>Result</th></tr></thead>
+            <div class="scroll"><table>
+                <thead><tr><th>Assigned</th><th>Technician</th><th>Work done</th></tr></thead>
                 <tbody>
-                @foreach ($request->tasks->sortBy('id')->slice(0, -1) as $task)
-                    <tr><td class="code">{{ $task->assigned_at->format('j M Y H:i') }}</td><td>{{ $task->technician->full_name }}</td><td>{{ $task->work_performed ?? 'Given to another technician' }}</td></tr>
+                @foreach ($request->tasks->sortBy('id')->slice(0, -1) as $earlier)
+                    <tr><td class="fixed">{{ $earlier->assigned_at->format('j M Y, H:i') }}</td><td>{{ $earlier->technician->full_name }}</td><td class="long">{{ $earlier->work_performed ?? 'Given to another technician' }}</td></tr>
                 @endforeach
                 </tbody>
             </table></div>
         </section>
     @endif
 
-    <section class="panel">
-        <h2>Status log</h2>
-        <ol class="timeline">
+    <section>
+        <h2>Log</h2>
+        <div class="scroll"><table>
+            <thead><tr><th>Time</th><th>Status</th><th>By</th><th>Note</th></tr></thead>
+            <tbody>
             @foreach ($request->statusLogs as $log)
-                <li>
-                    <span class="code">{{ $log->changed_at->format('j M Y H:i') }}</span>
-                    <div><strong>{{ $log->new_status->label() }}</strong> <span class="text-muted">by {{ $log->actor->full_name }}</span>
-                        @if ($log->note)<div class="prose">{{ $log->note }}</div>@endif</div>
-                </li>
+                <tr><td class="fixed">{{ $log->changed_at->format('j M Y, H:i') }}</td><td>{{ $log->new_status->label() }}</td><td>{{ $log->actor->full_name }}</td><td class="long">{{ $log->note }}</td></tr>
             @endforeach
-        </ol>
+            </tbody>
+        </table></div>
     </section>
 </x-layout>

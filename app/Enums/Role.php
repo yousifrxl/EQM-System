@@ -28,34 +28,33 @@ enum Role: string
         };
     }
 
-    /** @return array<string, string> Left menu: route name => label. */
+    /** @return array<string, string> Menu in the top bar: route name => label. */
     public function menu(): array
     {
         return match ($this) {
             self::SystemAdministrator => [
-                'users.index' => 'Users & Roles',
+                'users.index' => 'Users',
                 'departments.index' => 'Departments',
-                'audit.index' => 'Audit Log',
+                'audit.index' => 'Audit log',
             ],
             self::DepartmentStaff => [
-                'requests.index' => 'My Requests',
-                'requests.create' => 'Report a Fault',
+                'requests.index' => 'Requests',
+                'requests.create' => 'Report a fault',
             ],
             self::MaintenanceOfficer => [
-                'dashboard' => 'Dashboard',
+                'dashboard' => 'Today',
+                'requests.index' => 'Requests',
                 'equipment.index' => 'Equipment',
-                'requests.index' => 'Maintenance Requests',
-                'schedules.index' => 'Preventive Maintenance',
-                'parts.index' => 'Spare Parts',
+                'schedules.index' => 'Preventive',
+                'parts.index' => 'Parts',
                 'reports.index' => 'Reports',
             ],
             self::Technician => [
-                'tasks.index' => 'My Tasks',
-                'schedules.index' => 'Preventive Tasks',
-                'notifications.index' => 'Notifications',
+                'tasks.index' => 'Repairs',
+                'schedules.index' => 'Preventive',
             ],
             self::HospitalManagement => [
-                'dashboard' => 'Dashboard',
+                'dashboard' => 'Overview',
                 'reports.index' => 'Reports',
                 'equipment.index' => 'Equipment',
             ],

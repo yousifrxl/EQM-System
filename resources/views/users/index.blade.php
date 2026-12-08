@@ -1,33 +1,27 @@
-<x-layout title="Manage Users and Roles">
-    <x-slot:actions><a class="btn btn-primary" href="{{ route('users.create') }}">New user</a></x-slot>
-
+<x-layout title="Users">
+    <x-slot:actions><a class="button main" href="{{ route('users.create') }}">New user</a></x-slot>
     <form class="filters" method="get">
-        <x-field class="grow" label="Search" name="q" type="search" :value="request('q')" placeholder="Name or email" />
-        <x-field label="Role" name="role" type="select" :value="request('role')" :options="App\Enums\Role::options()" placeholder="All roles" />
-        <button class="btn btn-quiet" type="submit">Filter</button>
+        <x-field label="Role" name="role" type="select" :value="request('role')" :options="App\Enums\Role::options()" placeholder="All" />
+        <x-field label="Name or email" name="q" type="search" :value="request('q')" />
+        <button type="submit">Find</button>
     </form>
-
-    <div class="table-wrap">
-        <table class="table">
-            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Account</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+    @if ($users->isEmpty())
+        <p class="none">No users found.</p>
+    @else
+        <div class="scroll"><table class="linked">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Account</th></tr></thead>
             <tbody>
-            @forelse ($users as $user)
-                <tr>
-                    <td>{{ $user->full_name }}</td>
+            @foreach ($users as $user)
+                <tr @class(['past' => ! $user->is_active])>
+                    <td><a href="{{ route('users.edit', $user) }}">{{ $user->full_name }}</a></td>
                     <td>{{ $user->email }}</td>
                     <td>{{ $user->role->label() }}</td>
-                    <td>{{ $user->department?->name ?? '—' }}</td>
-                    <td><x-badge :tone="$user->is_active ? 'ok' : 'neutral'" :label="$user->is_active ? 'Active' : 'Inactive'" /></td>
-                    <td class="actions">
-                        <a class="btn btn-sm btn-quiet" href="{{ route('users.edit', $user) }}">Edit</a>
-                        <a class="btn btn-sm btn-quiet" href="{{ route('users.edit', $user) }}#reset">Reset password</a>
-                    </td>
+                    <td>{{ $user->department?->name }}</td>
+                    <td>{{ $user->is_active ? 'Active' : 'Deactivated' }}</td>
                 </tr>
-            @empty
-                <tr><td colspan="6" class="empty">No users match these filters.</td></tr>
-            @endforelse
+            @endforeach
             </tbody>
-        </table>
-    </div>
+        </table></div>
+    @endif
     {{ $users->links() }}
 </x-layout>

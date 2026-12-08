@@ -46,27 +46,27 @@ All demo accounts use the password in `DEMO_PASSWORD` in `.env`.
 
 | Role | Email | Starts on |
 |---|---|---|
-| System Administrator | `admin@mems.test` | Users & Roles |
-| Maintenance Officer | `officer@mems.test` | Dashboard |
-| Hospital Management | `management@mems.test` | Dashboard |
-| Department Staff, Radiology | `f.ali@mems.test` | My Requests |
-| Department Staff, ICU | `n.khaled@mems.test` | My Requests |
-| Department Staff, Cardiology | `s.younis@mems.test` | My Requests |
-| Department Staff, Surgery | `d.hamad@mems.test` | My Requests |
-| Technician, radiology | `a.salem@mems.test` | My Tasks |
-| Technician, life support | `m.omar@mems.test` | My Tasks |
+| System Administrator | `admin@mems.test` | Users |
+| Maintenance Officer | `officer@mems.test` | Today |
+| Hospital Management | `management@mems.test` | Overview |
+| Department Staff, Radiology | `f.ali@mems.test` | Requests |
+| Department Staff, ICU | `n.khaled@mems.test` | Requests |
+| Department Staff, Cardiology | `s.younis@mems.test` | Requests |
+| Department Staff, Surgery | `d.hamad@mems.test` | Requests |
+| Technician, radiology | `a.salem@mems.test` | Repairs |
+| Technician, life support | `m.omar@mems.test` | Repairs |
 
 ## Demonstration (about 10 minutes)
 
 This follows the General Scenario. Use a private window for each person, so they can all stay signed in.
 
-1. **F. Ali** (staff): *Report a Fault*. Choose EQ-0013, describe the fault, tick *The device cannot be used*, add a photo and submit.
-2. **H. Faraj** (officer): open the bell, open the new request, then *Start review*. Choose an impact and watch the suggested priority. Assign A. Salem.
-3. **A. Salem** (technician): open the task and *Start task*. Add a part and try a quantity above the stock. Try *Mark as complete* without a test result. Then fill it in and complete.
-4. **F. Ali**: open the request, check the progress bar and *Confirm and close request*.
-5. **H. Faraj**: open EQ-0013 to see its history, then *Preventive Maintenance* for the overdue work.
-6. **R. Nasser** (management): *Dashboard*, then *Reports* and both exports.
-7. **L. Mansour** (admin): *Audit Log* shows every step with name and time.
+1. **F. Ali** (staff): *Report a fault*. Choose EQ-0013, describe the fault, tick *Cannot be used*, add a photo and submit.
+2. **H. Faraj** (officer): open *Notifications*, open the new request, then *Start review*. Choose the effect on services and watch the suggested priority. Assign A. Salem.
+3. **A. Salem** (technician): open the repair and *Start repair*. Add a part and try a quantity above the stock. Try *Repair complete* without a test result. Then fill it in and complete.
+4. **F. Ali**: open the request, check the dates of each step and *Confirm and close request*.
+5. **H. Faraj**: open EQ-0013 to see its history, then *Preventive* for the overdue work.
+6. **R. Nasser** (management): *Overview*, then *Reports* and both exports.
+7. **L. Mansour** (admin): *Audit log* shows every step with name and time.
 
 ## How it is built
 
@@ -126,7 +126,7 @@ Measured on the development PC (24 threads, XAMPP default settings) through Apac
 |---|---|---|
 | Equipment list and search | 0.1 s | 1.1 s |
 | Request list and search | 0.2 s | 0.9 s |
-| My Tasks | 0.1 s | 0.9 s |
+| Repairs | 0.1 s | 0.9 s |
 | Dashboard | 0.1 s | 1.0 s |
 | Report over 6 months | 0.8 s | not a target, see below |
 | Report over 3 years | 1.1 s | not a target, see below |
@@ -171,6 +171,8 @@ Preventive alerts are checked on the first page opened each day. On a server wit
 
 ## Change the design
 
+The hospital name in the top bar is `HOSPITAL_NAME` in `.env`. Colours are at the top of `resources/css/app.css`, and the shared frame is `resources/views/components/layout.blade.php`.
+
 Edit `resources/css/app.css` or `resources/js`, then run `npm install` once and `npm run build`. The result in `public/build` is part of the repository, so other computers do not need Node.js.
 
 ## Requirements
@@ -178,15 +180,15 @@ Edit `resources/css/app.css` or `resources/js`, then run `npm install` once and 
 | Requirements | Where | Tests |
 |---|---|---|
 | FR-01, FR-04 | Login, role check on every route | `LoginTest`, `PermissionTest` |
-| FR-02, FR-03, FR-05, FR-06 | Users & Roles, Departments, Change my password | `AdministrationTest` |
+| FR-02, FR-03, FR-05, FR-06 | Users, Departments, Change my password | `AdministrationTest` |
 | FR-07 to FR-12 | Equipment | `EquipmentTest` |
-| FR-13 to FR-16 | Report a Fault, My Requests | `FaultReportTest` |
-| FR-17 to FR-25, FR-27 | Maintenance Requests, Review, My Tasks | `WorkflowTest` |
-| FR-26, FR-28, FR-29 | Spare Parts, parts on the repair page | `SparePartsTest` |
+| FR-13 to FR-16 | Report a fault, Requests | `FaultReportTest` |
+| FR-17 to FR-25, FR-27 | Requests, Review, Repairs | `WorkflowTest` |
+| FR-26, FR-28, FR-29 | Parts, parts on the repair page | `SparePartsTest` |
 | FR-30 | Labor and parts cost, Maintenance cost report | `ReportTest` |
-| FR-31 to FR-33 | Preventive Maintenance | `PreventiveTest` |
+| FR-31 to FR-33 | Preventive | `PreventiveTest` |
 | FR-34 to FR-38 | Notifications | `WorkflowTest`, `SparePartsTest`, `PreventiveTest` |
-| FR-39 to FR-42 | Dashboard, Reports, exports | `ReportTest` |
+| FR-39 to FR-42 | Today, Overview, Reports, exports | `ReportTest` |
 | NFR-01 to NFR-04 | Hashed passwords, 30-minute sessions, upload checks, audit log | `LoginTest`, `FaultReportTest`, `AdministrationTest` |
 | NFR-05 | Performance check above | Measured by hand |
 | NFR-06 | Back up and restore | `BackupTest` |
@@ -194,7 +196,7 @@ Edit `resources/css/app.css` or `resources/js`, then run `npm install` once and 
 
 ## Known gaps
 
-- **Browsers (NFR-10):** checked in a Chromium browser at desktop and tablet width. Firefox and Edge still need a check by hand.
+- **Browsers (NFR-10):** checked in Microsoft Edge at desktop and tablet width. Firefox still needs a check by hand.
 - **Usability (NFR-08):** the 3-minute target for a first fault report needs a trial with real staff.
 - **MySQL 8 (NFR-12):** developed and tested on MariaDB 10.4 from XAMPP. It uses only features that MySQL 8 also has, but it has not been run there.
 - **Arabic interface (NFR-16, optional):** not built. Arabic text can be entered in every field.

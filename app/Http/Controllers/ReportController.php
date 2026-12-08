@@ -22,7 +22,7 @@ class ReportController extends Controller
         return view('reports.index', $this->report($request) + [
             'departments' => Department::orderBy('name')->pluck('name', 'id')->all(),
             'devices' => Equipment::orderBy('asset_code')->get(['id', 'asset_code', 'name', 'model'])
-                ->mapWithKeys(fn (Equipment $e) => [$e->id => "{$e->asset_code} — {$e->title()}"])->all(),
+                ->mapWithKeys(fn (Equipment $e) => [$e->id => "{$e->asset_code} {$e->title()}"])->all(),
         ]);
     }
 

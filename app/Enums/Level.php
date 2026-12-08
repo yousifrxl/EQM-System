@@ -24,14 +24,4 @@ enum Level: string
             self::Critical => 4,
         };
     }
-
-    public function tone(): string
-    {
-        return match ($this) {
-            self::Low => 'neutral',
-            self::Medium => 'info',
-            self::High => 'warn',
-            self::Critical => 'danger',
-        };
-    }
 }

@@ -41,7 +41,7 @@ class ReviewController extends Controller
             'alternatives' => $alternatives,
             'suggestions' => $suggester->table($request->equipment->importance, $alternatives->isNotEmpty()),
             'technicians' => User::active()->withRole(Role::Technician)->withCount('openTasks')->orderBy('full_name')->get()
-                ->mapWithKeys(fn (User $t) => [$t->id => "{$t->full_name} — ".($t->specialization ?? 'General')." ({$t->open_tasks_count} open)"])->all(),
+                ->mapWithKeys(fn (User $t) => [$t->id => "{$t->full_name}, ".($t->specialization ?? 'General')." ({$t->open_tasks_count} open)"])->all(),
         ]);
     }
 

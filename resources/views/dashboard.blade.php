@@ -1,87 +1,111 @@
 @php
-    $hours = fn (?float $value) => $value === null ? '—' : number_format($value, 1).' h';
-    $max = max(1, $faultsPerMonth->max('count'));
-    $tile = fn (string $label, $value, ?string $link) => compact('label', 'value', 'link');
-    $tiles = [
-        $tile('Total equipment', number_format($totalEquipment), route('equipment.index')),
-        $tile('Open faults', number_format($openFaults), $isOfficer ? route('requests.index', ['status' => 'open']) : null),
-        $tile('Overdue preventive work', number_format($overdue), $isOfficer ? route('schedules.index', ['status' => 'Overdue']) : null),
-        $tile('Average repair time', $hours($averageRepairHours), route('reports.index', ['type' => 'RepairTime'])),
-    ];
+    $hours = fn (?float $value) => $value === null ? 'None yet' : number_format($value, 1).' h';
+    $most = max(1, $faultsPerMonth->max('count'));
+    $waiting = $isOfficer
+        ? $toReview['total'] + $lateRepairs['total'] + $overdueWork['total'] + $toClose['total'] + $lowStock['total']
+        : $critical['total'] + $overdueWork['total'];
 @endphp
-<x-layout :title="$isOfficer ? 'Maintenance Dashboard' : 'Management Dashboard'" :subtitle="'Faults, downtime and repair time since '.$since->format('j M Y')">
-    <div class="tiles">
-        @foreach ($tiles as $item)
-            @if ($item['link'])
-                <a class="tile" href="{{ $item['link'] }}"><span>{{ $item['label'] }}</span><strong>{{ $item['value'] }}</strong></a>
-            @else
-                <div class="tile"><span>{{ $item['label'] }}</span><strong>{{ $item['value'] }}</strong></div>
-            @endif
-        @endforeach
-    </div>
+<x-layout :title="$isOfficer ? 'Today' : 'Overview'" :subtitle="today()->format('l j F Y')">
+    @if (! $waiting)<p>{{ $isOfficer ? 'Nothing is waiting for you.' : 'No critical faults and no overdue preventive work.' }}</p>@endif
 
-    @if ($isOfficer && array_sum($waiting))
-        <section class="panel">
-            <h2>Waiting for you</h2>
-            <ul class="waiting">
-                @if ($waiting['review'])<li><a href="{{ route('requests.index', ['status' => 'open']) }}">{{ $waiting['review'] }} {{ Str::plural('request', $waiting['review']) }} to review and assign</a></li>@endif
-                @if ($waiting['close'])<li><a href="{{ route('requests.index', ['status' => 'Complete']) }}">{{ $waiting['close'] }} {{ Str::plural('repair', $waiting['close']) }} to close</a></li>@endif
-                @if ($waiting['stock'])<li><a href="{{ route('parts.index', ['low' => 1]) }}">{{ $waiting['stock'] }} {{ Str::plural('part', $waiting['stock']) }} at or below reorder level</a></li>@endif
-            </ul>
-        </section>
+    @if ($isOfficer)
+        <x-work-requests title="Requests to review" :work="$toReview" :all="route('requests.index', ['status' => 'open'])" />
+        <x-work title="Late repairs" :work="$lateRepairs" :all="route('requests.index', ['status' => 'open'])">
+            <thead><tr><th>Request</th><th>Finish by</th><th>Device</th><th>Department</th><th>Technician</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach ($lateRepairs['rows'] as $task)
+                <tr>
+                    <td class="fixed"><a href="{{ route('requests.show', $task->request) }}">{{ $task->request->request_no }}</a></td>
+                    <td class="fixed"><b class="urgent">{{ $task->target_completion_date->format('j M Y') }}</b></td>
+                    <td>{{ $task->request->equipment->title() }} <span class="quiet">{{ $task->request->equipment->asset_code }}</span></td>
+                    <td>{{ $task->request->equipment->department->name }}</td>
+                    <td>{{ $task->technician->full_name }}</td>
+                    <td>{{ $task->status->label() }}</td>
+                </tr>
+            @endforeach
+            </tbody>
+        </x-work>
+    @else
+        <x-work-requests title="Critical faults" :work="$critical" />
     @endif
 
-    <div class="row">
-        <div class="col-lg-6">
-            <section class="panel">
-                <h2>Faults per month</h2>
-                <ol class="columns">
-                    @foreach ($faultsPerMonth as $month)
-                        <li title="{{ $month['month']->format('F Y') }}: {{ $month['count'] }} {{ Str::plural('fault', $month['count']) }}">
-                            <span class="value">{{ $month['count'] }}</span>
-                            <span class="bar" style="height: {{ round(150 * $month['count'] / $max) }}px"></span>
-                            <span class="label">{{ $month['month']->format('M') }}</span>
-                        </li>
-                    @endforeach
-                </ol>
-            </section>
-        </div>
-        <div class="col-lg-6">
-            <section class="panel">
-                <h2>Equipment with most faults</h2>
-                <div class="table-wrap">
-                    <table class="table">
-                        <thead><tr><th>Equipment</th><th class="num">Faults</th><th class="num">Downtime</th></tr></thead>
-                        <tbody>
-                        @forelse ($mostFaults as $item)
-                            <tr>
-                                <td><a href="{{ route('equipment.show', $item['equipment']) }}">{{ $item['equipment']->title() }}</a> <span class="text-muted">{{ $item['equipment']->asset_code }}</span>
-                                    @if ($frequent->has($item['equipment']->id))<x-badge tone="danger" label="Frequent faults" />@endif</td>
-                                <td class="num">{{ $item['faults'] }}</td>
-                                <td class="num">{{ $hours($item['downtime']) }}</td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="3" class="empty">No faults in this period.</td></tr>
-                        @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </div>
+    <x-work title="Overdue preventive work" :work="$overdueWork" :all="$isOfficer ? route('schedules.index', ['status' => 'Overdue']) : null">
+        <thead><tr><th>Device</th><th>Work</th><th>Was due</th><th>Department</th><th>Technician</th></tr></thead>
+        <tbody>
+        @foreach ($overdueWork['rows'] as $schedule)
+            <tr>
+                <td><a href="{{ $isOfficer ? route('schedules.show', $schedule) : route('equipment.show', $schedule->equipment) }}">{{ $schedule->equipment->title() }}</a> <span class="quiet">{{ $schedule->equipment->asset_code }}</span></td>
+                <td>{{ $schedule->title }}</td>
+                <td class="fixed"><x-due :schedule="$schedule" /></td>
+                <td>{{ $schedule->equipment->department->name }}</td>
+                <td>{{ $schedule->technician->full_name }}</td>
+            </tr>
+        @endforeach
+        </tbody>
+    </x-work>
+
+    @if ($isOfficer)
+        <x-work-requests title="Repaired, to close" :work="$toClose" :all="route('requests.index', ['status' => 'Complete'])" />
+        <x-work title="Low stock" :work="$lowStock" :all="route('parts.index', ['low' => 1])">
+            <thead><tr><th>Part number</th><th>Name</th><th class="number">In stock</th><th class="number">Reorder at</th></tr></thead>
+            <tbody>
+            @foreach ($lowStock['rows'] as $part)
+                <tr>
+                    <td class="fixed"><a href="{{ route('parts.edit', $part) }}">{{ $part->part_number }}</a></td>
+                    <td>{{ $part->name }}</td>
+                    <td class="number">{{ $part->quantity_in_stock }}</td>
+                    <td class="number">{{ $part->reorder_level }}</td>
+                </tr>
+            @endforeach
+            </tbody>
+        </x-work>
+    @endif
+
+    <div class="side-by-side">
+        <section>
+            <h2>Equipment now</h2>
+            <table>
+                <tbody>
+                <tr><td><a href="{{ route('equipment.index') }}">Equipment in use</a></td><td class="number">{{ number_format($totalEquipment) }}</td></tr>
+                @foreach ($statuses as $item)
+                    <tr><td><a href="{{ route('equipment.index', ['status' => $item['status']->value]) }}">{{ $item['status']->label() }}</a></td><td class="number">{{ number_format($item['count']) }}</td></tr>
+                @endforeach
+                <tr><td>Open faults</td><td class="number">{{ number_format($openFaults) }}</td></tr>
+                <tr><td>Overdue preventive work</td><td class="number">{{ number_format($overdue) }}</td></tr>
+                <tr><td><a href="{{ route('reports.index', ['type' => 'RepairTime']) }}">Average repair time</a> since {{ $since->format('j M Y') }}</td><td class="number">{{ $hours($averageRepairHours) }}</td></tr>
+                </tbody>
+            </table>
+        </section>
+        <section>
+            <h2>Faults per month</h2>
+            <table>
+                <tbody>
+                @foreach ($faultsPerMonth as $month)
+                    <tr><td class="fixed">{{ $month['month']->format('M Y') }}</td><td class="number">{{ $month['count'] }}</td><td class="bar-cell" aria-hidden="true"><span style="width: {{ round(100 * $month['count'] / $most, 1) }}%"></span></td></tr>
+                @endforeach
+                </tbody>
+            </table>
+        </section>
     </div>
 
-    <section class="panel">
-        <h2>Equipment status</h2>
-        <div class="share" aria-hidden="true">
-            @foreach ($statuses as $item)
-                @if ($item['count'])<span class="fill-{{ $item['status']->tone() }}" style="flex-grow: {{ $item['count'] }}" title="{{ $item['status']->label() }}: {{ $item['count'] }}"></span>@endif
-            @endforeach
-        </div>
-        <ul class="legend">
-            @foreach ($statuses as $item)
-                <li><i class="fill-{{ $item['status']->tone() }}"></i>{{ $item['status']->label() }} <strong>{{ $item['count'] }}</strong>
-                    <span class="text-muted">{{ $totalEquipment ? round(100 * $item['count'] / $totalEquipment) : 0 }}%</span></li>
-            @endforeach
-        </ul>
+    <section>
+        <h2>Most faults since {{ $since->format('j M Y') }}</h2>
+        @if ($mostFaults->isEmpty())
+            <p class="none">No faults in this period.</p>
+        @else
+            <div class="scroll"><table class="linked">
+                <thead><tr><th>Device</th><th class="number">Faults</th><th class="number">Downtime</th><th></th></tr></thead>
+                <tbody>
+                @foreach ($mostFaults as $item)
+                    <tr>
+                        <td><a href="{{ route('equipment.show', $item['equipment']) }}">{{ $item['equipment']->title() }}</a> <span class="quiet">{{ $item['equipment']->asset_code }}</span></td>
+                        <td class="number">{{ $item['faults'] }}</td>
+                        <td class="number">{{ $hours($item['downtime']) }}</td>
+                        <td>{{ $frequent->has($item['equipment']->id) ? 'Frequent faults' : '' }}</td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table></div>
+        @endif
     </section>
 </x-layout>

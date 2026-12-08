@@ -3,7 +3,6 @@ document.querySelectorAll('[data-photo-upload]').forEach((root) => {
     const input = root.querySelector('input[type=file]');
     const previews = root.querySelector('[data-photo-previews]');
     const error = root.querySelector('[data-photo-error]');
-    const zone = root.querySelector('.dropzone');
     const maxFiles = Number(root.dataset.maxFiles);
     const maxBytes = Number(root.dataset.maxBytes);
     let chosen = [];
@@ -21,7 +20,7 @@ document.querySelectorAll('[data-photo-upload]').forEach((root) => {
             image.alt = file.name;
             const remove = document.createElement('button');
             remove.type = 'button';
-            remove.className = 'btn btn-sm btn-quiet';
+            remove.className = 'plain';
             remove.textContent = 'Remove';
             remove.setAttribute('aria-label', `Remove ${file.name}`);
             remove.addEventListener('click', () => {
@@ -49,9 +48,6 @@ document.querySelectorAll('[data-photo-upload]').forEach((root) => {
         error.textContent = [...problems].join(' ');
         render();
     });
-
-    ['dragenter', 'dragover'].forEach((type) => zone.addEventListener(type, () => zone.classList.add('over')));
-    ['dragleave', 'drop'].forEach((type) => zone.addEventListener(type, () => zone.classList.remove('over')));
 });
 
 // Warn when the chosen device already has an open request.

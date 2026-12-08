@@ -1,33 +1,28 @@
-<x-layout title="Spare Parts Inventory">
-    <x-slot:actions><a class="btn btn-primary" href="{{ route('parts.create') }}">Add part</a></x-slot>
+<x-layout title="Spare parts">
+    <x-slot:actions><a class="button main" href="{{ route('parts.create') }}">Add part</a></x-slot>
     <form class="filters" method="get">
-        <x-field class="grow" label="Search" name="q" type="search" :value="request('q')" placeholder="Part name or number" />
         <x-field label="Stock" name="low" type="select" :value="request('low')" :options="[1 => 'Low stock only']" placeholder="All" />
-        <button class="btn btn-quiet" type="submit">Filter</button>
+        <x-field label="Name or number" name="q" type="search" :value="request('q')" />
+        <button type="submit">Find</button>
     </form>
-    <div class="table-wrap">
-        <table class="table">
-            <thead><tr><th>Part no.</th><th>Name</th><th class="num">In stock</th><th class="num">Reorder level</th><th class="num">Unit cost</th><th>Alert</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+    @if ($parts->isEmpty())
+        <p class="none">No parts found.</p>
+    @else
+        <div class="scroll"><table class="linked">
+            <thead><tr><th>Part number</th><th>Name</th><th class="number">In stock</th><th class="number">Reorder at</th><th class="number">Unit cost</th><th></th></tr></thead>
             <tbody>
-            @forelse ($parts as $part)
+            @foreach ($parts as $part)
                 <tr>
-                    <td class="code">{{ $part->part_number }}</td>
+                    <td class="fixed"><a href="{{ route('parts.edit', $part) }}">{{ $part->part_number }}</a></td>
                     <td>{{ $part->name }}</td>
-                    <td class="num">{{ $part->quantity_in_stock }}</td>
-                    <td class="num">{{ $part->reorder_level }}</td>
-                    <td class="num">{{ number_format($part->unit_cost, 2) }}</td>
-                    <td>@if ($part->isLowStock())<x-badge tone="danger" :label="$part->quantity_in_stock ? 'Low stock' : 'Out of stock'" />@endif</td>
-                    <td class="actions">
-                        <a class="btn btn-sm btn-quiet" href="{{ route('parts.edit', $part) }}#stock">Adjust stock</a>
-                        <a class="btn btn-sm btn-quiet" href="{{ route('parts.edit', $part) }}">Edit</a>
-                    </td>
+                    <td class="number">{{ $part->quantity_in_stock }}</td>
+                    <td class="number">{{ $part->reorder_level }}</td>
+                    <td class="number">{{ number_format($part->unit_cost, 2) }}</td>
+                    <td>@if ($part->isLowStock())<b class="urgent">{{ $part->quantity_in_stock ? 'Low stock' : 'Out of stock' }}</b>@endif</td>
                 </tr>
-            @empty
-                <tr><td colspan="7" class="empty">{{ request()->query() ? 'No parts match these filters.' : 'No spare parts yet.' }}</td></tr>
-            @endforelse
+            @endforeach
             </tbody>
-        </table>
-    </div>
+        </table></div>
+    @endif
     {{ $parts->links() }}
-    <p class="form-text">Stock goes down automatically when a technician records parts used in a repair. Costs are for reports only.</p>
 </x-layout>

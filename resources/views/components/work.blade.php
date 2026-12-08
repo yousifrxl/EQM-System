@@ -1,0 +1,9 @@
+{{-- One work list on the start page. It is left out when there is nothing to do. --}}
+@props(['title', 'work', 'all' => null])
+@if ($work['total'])
+    <section>
+        <h2>{{ $title }}: {{ $work['total'] }}</h2>
+        <div class="scroll"><table class="linked">{{ $slot }}</table></div>
+        @if ($work['total'] > count($work['rows']))<p class="pager">First {{ count($work['rows']) }} of {{ $work['total'] }} @if ($all)<a href="{{ $all }}">Show all</a>@endif</p>@endif
+    </section>
+@endif

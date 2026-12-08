@@ -49,7 +49,7 @@ class MaintenanceRequestController extends Controller
             ->orderBy('asset_code')->get();
 
         return view('requests.create', [
-            'equipment' => $equipment->mapWithKeys(fn (Equipment $e) => [$e->id => "{$e->asset_code} — {$e->title()}".($e->location ? " ({$e->location})" : '')])->all(),
+            'equipment' => $equipment->mapWithKeys(fn (Equipment $e) => [$e->id => "{$e->asset_code} {$e->title()}".($e->location ? " ({$e->location})" : '')])->all(),
             // Device id => open request numbers, so the form can warn about a double report.
             'alreadyReported' => $equipment->filter(fn (Equipment $e) => $e->openRequests->isNotEmpty())
                 ->mapWithKeys(fn (Equipment $e) => [$e->id => $e->openRequests->pluck('request_no')->implode(', ')]),

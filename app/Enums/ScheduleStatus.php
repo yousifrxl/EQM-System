@@ -27,14 +27,4 @@ enum ScheduleStatus: string
             default => self::Scheduled,
         };
     }
-
-    public function tone(): string
-    {
-        return match ($this) {
-            self::Scheduled => 'neutral',
-            self::Upcoming => 'warn',
-            self::Overdue => 'danger',
-            self::Done => 'ok',
-        };
-    }
 }

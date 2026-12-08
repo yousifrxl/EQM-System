@@ -53,7 +53,7 @@ class GeneralScenarioTest extends TestCase
         // The employee signs in, selects the device, describes the problem, attaches a photo and submits.
         $this->post(route('logout'));
         $this->post(route('login'), ['email' => $employee->email, 'password' => 'password1']);
-        $this->followingRedirects()->get('/')->assertSee('My Requests');
+        $this->followingRedirects()->get('/')->assertSee('Requests from my department');
         $this->followRedirects($this->post(route('requests.store'), [
             'equipment_id' => $xray->id, 'description' => 'Powered on, but images do not appear on the screen.', 'device_unusable' => 1, 'photos' => [$this->png()],
         ]))->assertSee('REQ-2026-0001')->assertSee('The maintenance officer has been notified');
@@ -63,7 +63,7 @@ class GeneralScenarioTest extends TestCase
         $this->signIn($officer);
         $this->get(route('notifications.index'))->assertSee('New request REQ-2026-0001: X-Ray Machine RX-12 (Radiology).');
         $this->followRedirects($this->post(route('review.start', $request)))
-            ->assertSee('X-Ray Machine RX-10')->assertSee('A. Salem — Radiology equipment (0 open)')
+            ->assertSee('X-Ray Machine RX-10')->assertSee('A. Salem, Radiology equipment (0 open)')
             ->assertViewHas('suggestions', fn (array $table) => $table['High'] === 'Critical');
         $this->post(route('review.assign', $request), [
             'seen_status' => 'UnderReview', 'service_impact' => 'High', 'priority' => 'Critical', 'technician_id' => $technician->id, 'target_completion_date' => '2026-11-14',
@@ -74,7 +74,7 @@ class GeneralScenarioTest extends TestCase
         $this->signIn($technician);
         $this->get(route('notifications.index'))->assertSee('You were assigned REQ-2026-0001');
         $task = $request->fresh()->currentTask;
-        $this->get(route('tasks.show', $task))->assertSee('images do not appear')->assertSee('Device history');
+        $this->get(route('tasks.show', $task))->assertSee('images do not appear')->assertSee('Earlier work on this device');
         $this->post(route('tasks.start', $task))->assertSessionHasNoErrors();
         $this->assertSame(EquipmentStatus::UnderMaintenance, $xray->fresh()->status);
         $this->put(route('tasks.parts.add', $task), ['spare_part_id' => $cable->id, 'quantity' => 1])->assertSessionHasNoErrors();

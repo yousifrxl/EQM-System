@@ -115,9 +115,9 @@ class ScheduleController extends Controller
     {
         return view('schedules.form', [
             'schedule' => $schedule->exists ? $schedule->load('equipment') : $schedule,
-            'equipment' => Equipment::inUse()->orderBy('asset_code')->get()->mapWithKeys(fn (Equipment $e) => [$e->id => "{$e->asset_code} — {$e->title()}"])->all(),
+            'equipment' => Equipment::inUse()->orderBy('asset_code')->get()->mapWithKeys(fn (Equipment $e) => [$e->id => "{$e->asset_code} {$e->title()}"])->all(),
             'technicians' => User::active()->withRole(Role::Technician)->orderBy('full_name')->get()
-                ->mapWithKeys(fn (User $t) => [$t->id => "{$t->full_name} — ".($t->specialization ?? 'General')])->all(),
+                ->mapWithKeys(fn (User $t) => [$t->id => "{$t->full_name}, ".($t->specialization ?? 'General')])->all(),
         ]);
     }
 }

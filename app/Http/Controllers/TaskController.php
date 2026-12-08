@@ -55,14 +55,14 @@ class TaskController extends Controller
         Gate::authorize('update', $task);
         $this->workflow->start($task, $http->user());
 
-        return redirect()->route('tasks.show', $task)->with('status', 'Task started.');
+        return redirect()->route('tasks.show', $task)->with('status', 'Repair started.');
     }
 
     public function update(RepairRequest $http, MaintenanceTask $task): RedirectResponse
     {
         $this->workflow->saveProgress($task, $http->validated());
 
-        return redirect()->route('tasks.show', $task)->with('status', 'Progress saved.');
+        return redirect()->route('tasks.show', $task)->with('status', 'Saved.');
     }
 
     /** The part buttons sit inside the repair form, so withInput() keeps unsaved notes on the page. */

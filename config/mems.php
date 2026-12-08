@@ -2,6 +2,9 @@
 
 return [
 
+    // Shown in the top bar and on printed reports.
+    'hospital' => env('HOSPITAL_NAME', 'General Hospital'),
+
     /*
     | Priority suggestion (FR-20). Score = importance (1-4) + service impact (1-4)
     | + no_alternative_points when no similar device is available.
@@ -34,7 +37,7 @@ return [
         'months' => 6,
     ],
 
-    'per_page' => 15,
+    'per_page' => 25,
 
     // php artisan mems:backup (NFR-06)
     'backup' => [

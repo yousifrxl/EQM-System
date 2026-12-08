@@ -1,6 +1,4 @@
 import 'bootstrap/js/dist/collapse';
-import 'bootstrap/js/dist/dropdown';
-import 'bootstrap/js/dist/offcanvas';
 import './photo-upload';
 import './review';
 
@@ -9,6 +7,14 @@ document.addEventListener('submit', (event) => {
     const question = event.target.dataset.confirm;
     if (question && !window.confirm(question)) {
         event.preventDefault();
+    }
+});
+
+// The whole row of a list opens its record, not only the link in it.
+document.addEventListener('click', (event) => {
+    const row = event.target.closest('table.linked tbody tr');
+    if (row && !event.target.closest('a, button') && !getSelection().toString()) {
+        row.querySelector('a, button').click();
     }
 });
 
