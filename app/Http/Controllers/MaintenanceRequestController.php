@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\Level;
 use App\Enums\RequestStatus;
 use App\Http\Requests\FaultReportRequest;
+use App\Http\Requests\InfoResponseRequest;
 use App\Models\Attachment;
 use App\Models\Department;
 use App\Models\Equipment;
@@ -75,10 +76,25 @@ class MaintenanceRequestController extends Controller
 
         return view('requests.show', [
             'request' => $request->load([
-                'equipment.department', 'reporter', 'attachments', 'latestLog', 'currentTask.technician',
+                'equipment.department', 'reporter', 'attachments', 'latestLog', 'currentTask.technician', 'tasks.technician',
                 'statusLogs' => fn ($query) => $query->with('actor')->orderBy('id'),
             ]),
         ]);
+    }
+
+    public function respond(InfoResponseRequest $http, MaintenanceRequest $request, RequestWorkflow $workflow): RedirectResponse
+    {
+        $workflow->respond($request, $http->user(), $http->validated('answer'), $http->file('photos', []));
+
+        return redirect()->route('requests.show', $request)->with('status', 'Your answer was sent to the maintenance officer.');
+    }
+
+    public function close(Request $http, MaintenanceRequest $request, RequestWorkflow $workflow): RedirectResponse
+    {
+        Gate::authorize('close', $request);
+        $workflow->close($request, $http->user());
+
+        return redirect()->route('requests.show', $request)->with('status', "{$request->request_no} is closed.");
     }
 
     public function photo(Attachment $attachment): StreamedResponse

@@ -6,6 +6,8 @@ use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MaintenanceRequestController;
 use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\TaskController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -58,6 +60,28 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('role:DepartmentStaff,MaintenanceOfficer');
     Route::get('requests/{request}', [MaintenanceRequestController::class, 'show'])->name('requests.show')
         ->middleware('role:DepartmentStaff,MaintenanceOfficer,HospitalManagement');
+    Route::post('requests/{request}/answer', [MaintenanceRequestController::class, 'respond'])->name('requests.respond')
+        ->middleware('role:DepartmentStaff');
+    Route::patch('requests/{request}/close', [MaintenanceRequestController::class, 'close'])->name('requests.close')
+        ->middleware('role:DepartmentStaff,MaintenanceOfficer');
     // Record-level check in MaintenanceRequestPolicy::view.
     Route::get('photos/{attachment}', [MaintenanceRequestController::class, 'photo'])->name('requests.photo');
+
+    // Review and assignment
+    Route::middleware('role:MaintenanceOfficer')->prefix('requests/{request}/review')->name('review.')->group(function () {
+        Route::get('/', [ReviewController::class, 'edit'])->name('edit');
+        Route::post('/', [ReviewController::class, 'start'])->name('start');
+        Route::post('assign', [ReviewController::class, 'assign'])->name('assign');
+        Route::post('request-info', [ReviewController::class, 'requestInfo'])->name('info');
+        Route::post('reject', [ReviewController::class, 'reject'])->name('reject');
+    });
+
+    // Repair tasks. MaintenanceTaskPolicy limits each technician to their own.
+    Route::middleware('role:Technician')->group(function () {
+        Route::get('tasks', [TaskController::class, 'index'])->name('tasks.index');
+        Route::get('tasks/{task}', [TaskController::class, 'show'])->name('tasks.show');
+        Route::post('tasks/{task}/start', [TaskController::class, 'start'])->name('tasks.start');
+        Route::put('tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
+        Route::put('tasks/{task}/complete', [TaskController::class, 'complete'])->name('tasks.complete');
+    });
 });

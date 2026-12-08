@@ -32,7 +32,12 @@
                         @if ($item->wasRejected())<div class="small text-muted mt-1">Rejected</div>@endif
                     </td>
                     @unless ($isStaff)<td>{{ $item->currentTask?->technician->full_name ?? '—' }}</td>@endunless
-                    <td class="actions"><a class="btn btn-sm btn-quiet" href="{{ route('requests.show', $item) }}">Details</a></td>
+                    <td class="actions">
+                        @if (! $isStaff && $item->status === App\Enums\RequestStatus::Submitted && ! $item->isWaitingForInfo())
+                            <form method="post" action="{{ route('review.start', $item) }}">@csrf<button class="btn btn-sm btn-primary" type="submit">Review</button></form>
+                        @endif
+                        <a class="btn btn-sm btn-quiet" href="{{ route('requests.show', $item) }}">Details</a>
+                    </td>
                 </tr>
             @empty
                 <tr><td colspan="7" class="empty">{{ request()->query() ? 'No requests match these filters.' : 'No maintenance requests yet.' }}</td></tr>

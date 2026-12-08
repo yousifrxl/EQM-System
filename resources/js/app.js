@@ -2,6 +2,7 @@ import 'bootstrap/js/dist/collapse';
 import 'bootstrap/js/dist/dropdown';
 import 'bootstrap/js/dist/offcanvas';
 import './photo-upload';
+import './review';
 
 // Ask before actions that are hard to undo: <form data-confirm="Question?">
 document.addEventListener('submit', (event) => {

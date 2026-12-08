@@ -168,3 +168,6 @@ nav .pagination { margin: 0; --bs-pagination-color: var(--brand); --bs-paginatio
     .steps { grid-template-columns: repeat(3, 1fr); }
     .timeline li { grid-template-columns: 1fr; gap: 0; }
 }
+.tabs { display: flex; gap: 1.4rem; list-style: none; padding: 0; margin: 0 0 1rem; border-bottom: 1px solid var(--line); }
+.tabs a { display: block; padding: .45rem .1rem; color: var(--ink-soft); text-decoration: none; border-bottom: 3px solid transparent; }
+.tabs a.active { color: var(--brand-dark); border-color: var(--brand); font-weight: 650; }
