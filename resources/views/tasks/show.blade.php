@@ -38,6 +38,8 @@
             @elseif ($canUpdate)
                 <form class="panel" method="post" action="{{ route('tasks.update', $task) }}">
                     @csrf @method('put')
+                    {{-- Pressing Enter uses the first button in a form. This one makes that "save", not "remove part". --}}
+                    <button class="d-none" type="submit" tabindex="-1" aria-hidden="true">Save progress</button>
                     <h2>Update task <x-badge :of="$task->status" /></h2>
                     <div class="row">
                         <x-field class="col-sm-6" label="Start" name="started_at" type="datetime-local" :value="$task->started_at->format($local)" required />
@@ -48,7 +50,7 @@
                     <x-field label="Test result" name="test_result" type="textarea" rows="2" :value="$task->test_result" hint="Needed before you can complete the task." />
                     <x-field label="Labor cost" name="labor_cost" type="number" step="0.01" min="0" :value="$task->labor_cost" required hint="For reports only." />
 
-                    <h3>Spare parts used</h3>
+                    <h3 id="parts">Spare parts used</h3>
                     <x-parts-used :task="$task" editable />
                     <div class="part-row">
                         <x-field label="Part" name="spare_part_id" type="select" :options="$stock" placeholder="Select a part" />
@@ -72,7 +74,7 @@
                         <dt>Test result</dt><dd class="prose">{{ $task->test_result ?? '—' }}</dd>
                         <dt>Labor cost</dt><dd>{{ number_format($task->labor_cost, 2) }}</dd>
                     </dl>
-                    <h3>Spare parts used</h3>
+                    <h3 id="parts">Spare parts used</h3>
                     <x-parts-used :task="$task" />
                 </section>
             @endif

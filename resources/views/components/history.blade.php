@@ -17,7 +17,7 @@
                     <td>{{ $entry['parts'] ?: '—' }}</td>
                     <td>
                         @if ($entry['request'])
-                            @if (Route::has('requests.show') && ! auth()->user()->hasRole(App\Enums\Role::Technician))
+                            @if (! auth()->user()->hasRole(App\Enums\Role::Technician))
                                 <a class="code" href="{{ route('requests.show', $entry['request']) }}">{{ $entry['request']->request_no }}</a>
                             @else
                                 <span class="code">{{ $entry['request']->request_no }}</span>

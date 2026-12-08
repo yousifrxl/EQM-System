@@ -85,7 +85,7 @@ class MaintenanceRequest extends Model
     public function scopeCountable(Builder $query): void
     {
         $query->where(fn (Builder $q) => $q
-            ->where('status', '!=', RequestStatus::Closed)
+            ->where('maintenance_requests.status', '!=', RequestStatus::Closed)
             ->orWhereHas('tasks'));
     }
 

@@ -11,3 +11,9 @@ document.addEventListener('submit', (event) => {
         event.preventDefault();
     }
 });
+
+// Report print page: open the print window once the page is ready.
+if (document.body.hasAttribute('data-print')) {
+    window.addEventListener('load', () => window.print());
+    document.querySelector('[data-print-again]').addEventListener('click', () => window.print());
+}

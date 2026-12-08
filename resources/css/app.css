@@ -185,3 +185,32 @@ nav .pagination { margin: 0; --bs-pagination-color: var(--brand); --bs-paginatio
 .notifications button:hover { background: var(--ground); }
 .notifications .unread button { border-left-color: var(--brand); background: var(--brand-tint); font-weight: 600; }
 .notifications small { font-weight: 400; color: var(--ink-soft); }
+h3[id], form[id] { scroll-margin-top: 80px; }
+
+/* Dashboard and reports */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
+.tile { display: grid; gap: .2rem; padding: 1rem 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: .6rem; color: var(--ink); text-decoration: none; }
+.tile span { color: var(--ink-soft); font-size: .88rem; }
+.tile strong { font-size: 1.9rem; font-weight: 650; line-height: 1.15; }
+a.tile:hover { border-color: var(--brand); }
+.waiting { margin: 0; padding-left: 1.1rem; }
+.columns { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; list-style: none; margin: 0; padding: 0; }
+.columns li { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 205px; }
+.columns li:hover .bar { background: var(--brand-dark); }
+.columns .bar { width: 24px; border-radius: 4px 4px 0 0; background: var(--brand); }
+.columns .value { font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: .15rem; }
+.columns .label { align-self: stretch; padding-top: .35rem; border-top: 1px solid #b5c6ca; text-align: center; font-size: .84rem; color: var(--ink-soft); }
+.share { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; margin-bottom: .8rem; }
+.share span { flex-basis: 0; }
+.fill-ok { background: #1f8a55; } .fill-warn { background: #e09a1a; } .fill-danger { background: #b3262d; }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; list-style: none; margin: 0; padding: 0; font-size: .92rem; }
+.legend i { display: inline-block; width: .7rem; height: .7rem; border-radius: 3px; margin-right: .45rem; }
+.filters .limit .form-select { max-width: 260px; }
+.table tfoot td { font-weight: 650; border-top: 2px solid #b5c6ca; border-bottom: 0; }
+.print-page { max-width: 1000px; margin: 0 auto; padding: 1.5rem; background: var(--surface); }
+@media print {
+    .no-print { display: none; }
+    .print-page { padding: 0; max-width: none; }
+    .table-wrap { border: 0; overflow: visible; }
+    .table tr { break-inside: avoid; }
+}

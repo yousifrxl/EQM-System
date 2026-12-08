@@ -76,7 +76,7 @@ class TaskController extends Controller
         $part = SparePart::findOrFail($data['spare_part_id']);
         $stock->use($task, $part, (int) $data['quantity']);
 
-        return redirect()->route('tasks.show', $task)->withInput($http->except(['spare_part_id', 'quantity']))
+        return redirect()->route('tasks.show', $task)->withFragment('parts')->withInput($http->except(['spare_part_id', 'quantity']))
             ->with('status', "Added {$data['quantity']} × {$part->name}. Stock was updated.");
     }
 
@@ -85,7 +85,7 @@ class TaskController extends Controller
         Gate::authorize('update', $task);
         $stock->undoUse($task, $part);
 
-        return redirect()->route('tasks.show', $task)->withInput($http->except(['spare_part_id', 'quantity']))
+        return redirect()->route('tasks.show', $task)->withFragment('parts')->withInput($http->except(['spare_part_id', 'quantity']))
             ->with('status', "{$part->name} was returned to stock.");
     }
 

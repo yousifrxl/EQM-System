@@ -20,23 +20,19 @@
         <span><strong>MEMS</strong> <span class="brand-long">Medical Equipment Maintenance System</span></span>
     </a>
     <div class="topbar-end">
-        @if (Route::has('notifications.index'))
-            @php($unread = $user->notifications()->unread()->count())
-            <a class="bell" href="{{ route('notifications.index') }}" aria-label="Notifications, {{ $unread }} unread">
+        @php($unread = $user->notifications()->unread()->count())
+        <a class="bell" href="{{ route('notifications.index') }}" aria-label="Notifications, {{ $unread }} unread">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg>
                 @if ($unread)<span class="bell-count">{{ $unread > 99 ? '99+' : $unread }}</span>@endif
             </a>
-        @endif
         <div class="dropdown">
             <button class="btn account dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                 <span class="account-name">{{ $user->full_name }}</span>
                 <span class="account-role">{{ $user->role->label() }}</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
-                @if (Route::has('password.edit'))
-                    <li><a class="dropdown-item" href="{{ route('password.edit') }}">Change my password</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                @endif
+                <li><a class="dropdown-item" href="{{ route('password.edit') }}">Change my password</a></li>
+                <li><hr class="dropdown-divider"></li>
                 <li>
                     <form method="post" action="{{ route('logout') }}">
                         @csrf
@@ -56,7 +52,6 @@
         </div>
         <ul>
             @foreach ($user->role->menu() as $route => $label)
-                @continue(! Route::has($route))
                 @php($section = Str::before($route, '.'))
                 @php($active = request()->routeIs($route) || (request()->routeIs("$section.*") && ! array_key_exists(request()->route()->getName(), $user->role->menu()) && Str::endsWith($route, '.index')))
                 <li><a href="{{ route($route) }}" @class(['active' => $active]) @if ($active) aria-current="page" @endif>{{ $label }}</a></li>

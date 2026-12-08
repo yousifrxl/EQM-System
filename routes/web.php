@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MaintenanceRequestController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SparePartController;
@@ -24,11 +26,7 @@ Route::middleware(['auth', 'active', 'daily'])->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
 
     // Sends each role to its own start page.
-    Route::get('/', function (Request $request) {
-        $route = $request->user()->role->homeRoute();
-
-        return Route::has($route) ? redirect()->route($route) : view('home');
-    })->name('home');
+    Route::get('/', fn (Request $request) => redirect()->route($request->user()->role->homeRoute()))->name('home');
 
     Route::get('password', [PasswordController::class, 'edit'])->name('password.edit');
     Route::put('password', [PasswordController::class, 'update'])->name('password.update');
@@ -100,6 +98,14 @@ Route::middleware(['auth', 'active', 'daily'])->group(function () {
     });
     Route::resource('schedules', ScheduleController::class)->only(['index', 'show'])
         ->middleware('role:MaintenanceOfficer,Technician');
+
+    // Dashboard and reports
+    Route::middleware('role:MaintenanceOfficer,HospitalManagement')->group(function () {
+        Route::get('dashboard', DashboardController::class)->name('dashboard');
+        Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('reports/print', [ReportController::class, 'print'])->name('reports.print');
+        Route::get('reports/csv', [ReportController::class, 'csv'])->name('reports.csv');
+    });
 
     // Every role has notifications. Users only ever reach their own.
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
