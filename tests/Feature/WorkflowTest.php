@@ -306,6 +306,20 @@ class WorkflowTest extends TestCase
             ->assertSee('Radiology equipment (0 open)');
     }
 
+    public function test_the_dashboard_shows_a_new_fault_and_repair_at_once(): void
+    {
+        $count = fn () => $this->actingAs($this->officer)->get(route('dashboard'))->viewData('faultsPerMonth')->last()['count'];
+
+        $this->assertSame(0, $count());
+        $task = $this->started();
+        $this->assertSame(1, $count());
+        $this->assertNull($this->get(route('dashboard'))->viewData('averageRepairHours'));
+
+        $this->travelTo('2026-11-13 14:00');
+        $this->actingAs($this->technician)->put(route('tasks.complete', $task), $this->repair())->assertSessionHasNoErrors();
+        $this->assertEquals(2.5, $this->actingAs($this->officer)->get(route('dashboard'))->viewData('averageRepairHours'));
+    }
+
     public function test_priority_rule(): void
     {
         $rule = new PrioritySuggester;

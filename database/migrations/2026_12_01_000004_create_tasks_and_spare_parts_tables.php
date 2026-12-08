@@ -28,7 +28,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['technician_id', 'status']);
-            $table->index(['status', 'ended_at']);
+            $table->index(['status', 'ended_at', 'started_at']); // repair time
         });
 
         Schema::create('spare_parts', function (Blueprint $table) {

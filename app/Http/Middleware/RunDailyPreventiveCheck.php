@@ -6,6 +6,7 @@ use App\Services\PreventiveService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -18,7 +19,7 @@ class RunDailyPreventiveCheck
 
     public function handle(Request $request, Closure $next): Response
     {
-        $key = 'preventive-check:'.today()->toDateString();
+        $key = DB::getDatabaseName().':preventive-check:'.today()->toDateString();
 
         if (Cache::add($key, true, now()->endOfDay())) {
             // A failed check is logged and tried again on the next page; the user still gets this one.

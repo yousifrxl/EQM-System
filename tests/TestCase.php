@@ -12,6 +12,18 @@ abstract class TestCase extends BaseTestCase
 {
     use RefreshDatabase; // rebuilds mems_test, never mems_db
 
+    /** Stops before RefreshDatabase can empty the wrong database, for example after "php artisan config:cache". */
+    public function createApplication()
+    {
+        $app = parent::createApplication();
+
+        if ($app->make('db')->getDatabaseName() !== 'mems_test') {
+            exit("\nTests stopped: they must run on mems_test. Run \"php artisan config:clear\" and try again.\n");
+        }
+
+        return $app;
+    }
+
     /** @param array<string, mixed> $attributes */
     protected function user(Role $role, array $attributes = []): User
     {

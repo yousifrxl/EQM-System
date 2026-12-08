@@ -108,7 +108,7 @@ class PreventiveTest extends TestCase
         $this->get(route('notifications.index'))->assertOk()->assertSee('Overdue: Quarterly inspection');
         $this->get(route('notifications.index'));
         $this->assertSame(2, Notification::where('type', NotificationType::PreventiveDue)->count());
-        $this->assertTrue(Cache::has('preventive-check:2026-11-10'));
+        $this->assertTrue(Cache::has('mems_test:preventive-check:2026-11-10'));
     }
 
     public function test_ended_schedules_stay_quiet_and_keep_their_history(): void

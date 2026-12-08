@@ -33,7 +33,7 @@ class RequestWorkflow
      */
     public function submit(User $reporter, Equipment $equipment, string $description, bool $deviceUnusable, array $photos = []): MaintenanceRequest
     {
-        return $this->withPhotos($photos, fn (array $files) => DB::transaction(function () use ($reporter, $equipment, $description, $deviceUnusable, $files) {
+        return $this->withPhotos($photos, fn (array $files) => $this->oneAtATime(fn () => DB::transaction(function () use ($reporter, $equipment, $description, $deviceUnusable, $files) {
             $equipment = Equipment::lockForUpdate()->findOrFail($equipment->id);
 
             if ($equipment->status === EquipmentStatus::Retired) {
@@ -65,7 +65,7 @@ class RequestWorkflow
             );
 
             return $request;
-        }, attempts: 3));
+        }, attempts: 3)));
     }
 
     /** The officer opens a new request (Submitted to Under review). */
@@ -227,13 +227,15 @@ class RequestWorkflow
 
     /**
      * Runs one step on a locked, up-to-date copy of the request, so two people
-     * acting at the same moment cannot overwrite each other.
+     * acting at the same moment cannot overwrite each other. The device is locked first:
+     * its status depends on all its requests, so steps on one device must take turns.
      *
      * @param  callable(MaintenanceRequest): mixed  $step
      */
     private function step(MaintenanceRequest $request, callable $step): MaintenanceRequest
     {
         return DB::transaction(function () use ($request, $step) {
+            Equipment::lockForUpdate()->findOrFail($request->equipment_id);
             $locked = MaintenanceRequest::lockForUpdate()->findOrFail($request->id);
             $step($locked);
 
@@ -299,7 +301,7 @@ class RequestWorkflow
     /** Works out the device status from all its unfinished requests, not only this one. */
     private function refreshEquipmentStatus(MaintenanceRequest $request): void
     {
-        $equipment = Equipment::lockForUpdate()->findOrFail($request->equipment_id);
+        $equipment = Equipment::findOrFail($request->equipment_id); // already locked by step()
         $open = $equipment->openRequests()->get();
 
         $this->setEquipmentStatus($equipment, match (true) {
@@ -314,16 +316,33 @@ class RequestWorkflow
         throw ValidationException::withMessages(['action' => $message]);
     }
 
-    /**
-     * REQ-2026-0183. Locking the newest row makes a second, simultaneous report wait
-     * its turn, so two requests can never get the same number (FR-14).
-     */
+    /** REQ-2026-0183. Only called inside oneAtATime(), so no two requests get the same number (FR-14). */
     private function nextNumber(int $year): string
     {
-        $last = MaintenanceRequest::where('request_no', 'like', "REQ-$year-%")
-            ->latest('id')->lockForUpdate()->value('request_no');
+        $last = MaintenanceRequest::where('request_no', 'like', "REQ-$year-%")->latest('id')->value('request_no');
 
         return sprintf('REQ-%d-%04d', $year, $last ? (int) substr($last, 9) + 1 : 1);
+    }
+
+    /**
+     * Makes simultaneous reports wait for each other, using a named lock in MySQL. Locking table
+     * rows instead leads to deadlocks when many people report at the same moment.
+     *
+     * @param  callable(): MaintenanceRequest  $step
+     */
+    private function oneAtATime(callable $step): MaintenanceRequest
+    {
+        $name = DB::getDatabaseName().'.request_no';
+
+        if (! DB::scalar('SELECT GET_LOCK(?, 15)', [$name])) {
+            $this->refuse('The system is busy. Your report was not saved. Try again.');
+        }
+
+        try {
+            return $step();
+        } finally {
+            DB::scalar('SELECT RELEASE_LOCK(?)', [$name]);
+        }
     }
 
     private function log(MaintenanceRequest $request, ?RequestStatus $from, RequestStatus $to, User $actor, ?string $note = null): void

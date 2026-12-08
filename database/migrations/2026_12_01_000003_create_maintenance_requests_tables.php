@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('equipment_id')->constrained('equipment')->restrictOnDelete();
             $table->foreignId('reporter_id')->constrained('users')->restrictOnDelete();
             $table->text('description');
-            $table->dateTime('reported_at')->index();
+            $table->dateTime('reported_at');
             $table->enum('service_impact', Level::values())->nullable();
             $table->enum('priority', Level::values())->nullable();
             $table->enum('status', RequestStatus::values())->default(RequestStatus::Submitted->value);
@@ -26,6 +26,8 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['status', 'reported_at']);
+            $table->index(['reported_at', 'status', 'equipment_id']); // reports and dashboard
+            $table->index(['downtime_end', 'downtime_start']);
             $table->index(['equipment_id', 'reported_at']);
             $table->index(['reporter_id', 'reported_at']);
         });

@@ -36,5 +36,11 @@ return [
 
     'per_page' => 15,
 
+    // php artisan mems:backup (NFR-06)
+    'backup' => [
+        'folder' => env('BACKUP_FOLDER', base_path('backups')),
+        'mysqldump' => env('MYSQLDUMP_PATH', PHP_OS_FAMILY === 'Windows' ? 'C:/xampp/mysql/bin/mysqldump.exe' : 'mysqldump'),
+    ],
+
     'demo_password' => env('DEMO_PASSWORD'),
 ];

@@ -9,9 +9,11 @@ use App\Models\Equipment;
 use App\Models\MaintenanceRequest;
 use App\Models\MaintenanceTask;
 use App\Models\PreventiveSchedule;
+use App\Models\RequestStatusLog;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -44,9 +46,9 @@ class ReportService
     public function dashboard(): array
     {
         $period = new ReportFilter(CarbonImmutable::today()->startOfMonth()->subMonths(5), CarbonImmutable::today());
-        $faults = $this->faultCounts($period);
-        $downtime = $this->downtime($period);
-        $mostFaults = $faults->sortDesc()->take(5);
+        $history = $this->dashboardHistory($period);
+        $mostFaults = collect($history['mostFaults']);
+        $downtime = $this->downtime($period, $mostFaults->keys()->all());
         $equipment = Equipment::findMany($mostFaults->keys())->keyBy('id');
         $statuses = Equipment::inUse()->toBase()->groupBy('status')->selectRaw('status, COUNT(*) AS total')->pluck('total', 'status');
 
@@ -55,8 +57,9 @@ class ReportService
             'totalEquipment' => $statuses->sum(),
             'openFaults' => MaintenanceRequest::open()->count(),
             'overdue' => PreventiveSchedule::overdue()->count(),
-            'averageRepairHours' => $this->averageRepairHours($period),
-            'faultsPerMonth' => $this->faultsPerMonth($period),
+            'averageRepairHours' => $history['averageRepairHours'],
+            'faultsPerMonth' => collect($history['faultsPerMonth'])
+                ->map(fn (int $count, string $month) => ['month' => CarbonImmutable::parse("$month-01"), 'count' => $count])->values(),
             'mostFaults' => $mostFaults->map(fn (int $count, int $id) => [
                 'equipment' => $equipment[$id],
                 'faults' => $count,
@@ -64,8 +67,36 @@ class ReportService
             ])->values(),
             'statuses' => collect([EquipmentStatus::Operational, EquipmentStatus::UnderMaintenance, EquipmentStatus::OutOfService])
                 ->map(fn (EquipmentStatus $status) => ['status' => $status, 'count' => (int) $statuses->get($status->value, 0)]),
-            'frequent' => $this->frequentFaults(),
+            'frequent' => collect($history['frequent']),
         ];
+    }
+
+    /**
+     * The dashboard figures that need thousands of rows. They can only change when a request changes
+     * status, and every change adds a status log row. So the last result is reused until a new row
+     * appears or a new day starts: fast with many viewers, and never out of date.
+     *
+     * @return array{mostFaults: array<int, int>, averageRepairHours: ?float, faultsPerMonth: array<string, int>, frequent: array<int, int>}
+     */
+    private function dashboardHistory(ReportFilter $period): array
+    {
+        $key = DB::getDatabaseName().':dashboard-history';
+        $version = today()->toDateString().'/'.RequestStatusLog::max('id'); // read before the figures, so a change in between is not missed
+        $saved = Cache::get($key);
+
+        if ($saved && $saved['version'] === $version) {
+            return $saved['figures'];
+        }
+
+        $figures = [
+            'mostFaults' => $this->faultCounts($period)->sortDesc()->take(5)->all(),
+            'averageRepairHours' => $this->averageRepairHours($period),
+            'faultsPerMonth' => $this->faultsPerMonth($period)->all(),
+            'frequent' => $this->frequentFaults()->all(),
+        ];
+        Cache::put($key, compact('version', 'figures'), now()->addDay());
+
+        return $figures;
     }
 
     /**
@@ -224,18 +255,20 @@ class ReportService
 
     private function averageRepairHours(ReportFilter $filter): ?float
     {
-        $repairs = $this->repairs($filter);
+        $seconds = MaintenanceTask::where('status', TaskStatus::Complete)->whereBetween('ended_at', $filter->range())
+            ->avg(DB::raw('TIMESTAMPDIFF(SECOND, started_at, ended_at)'));
 
-        return $repairs->isEmpty() ? null : $repairs->sum('seconds') / $repairs->sum('repairs') / 3600;
+        return $seconds === null ? null : $seconds / 3600;
     }
 
     /**
      * Length in hours of each time a device was down. Overlapping requests for the same
      * device are joined first, so one broken day never counts as two.
      *
+     * @param  list<int>|null  $only  Limit to these devices.
      * @return Collection<int, list<float>> Equipment id => hours of each outage.
      */
-    private function downtime(ReportFilter $filter): Collection
+    private function downtime(ReportFilter $filter, ?array $only = null): Collection
     {
         [$from, $to] = $filter->range();
         $end = min($to, CarbonImmutable::now())->getTimestamp();
@@ -244,8 +277,9 @@ class ReportService
         $rows = $filter->apply(MaintenanceRequest::countable()->toBase()->join('equipment', 'equipment.id', '=', 'maintenance_requests.equipment_id'))
             ->where('downtime_start', '<=', $to)
             ->where(fn (Builder $q) => $q->whereNull('downtime_end')->orWhere('downtime_end', '>', $from))
-            ->orderBy('equipment.id')->orderBy('downtime_start')
-            ->get(['equipment.id', 'downtime_start', 'downtime_end']);
+            ->when($only !== null, fn (Builder $q) => $q->whereIn('equipment.id', $only))
+            ->get(['equipment.id', 'downtime_start', 'downtime_end'])
+            ->sortBy('downtime_start');
 
         foreach ($rows as $row) {
             $start = max(strtotime($row->downtime_start), $from->getTimestamp());
@@ -272,7 +306,7 @@ class ReportService
             ->selectRaw('equipment.id, SUM(quantity_used * cost_at_use) AS cost')->pluck('cost', 'id');
     }
 
-    /** @return Collection<int, array{month: CarbonImmutable, count: int}> Every month of the period, also those without faults. */
+    /** @return Collection<string, int> Month (2026-11) => faults, also for months without faults. */
     private function faultsPerMonth(ReportFilter $filter): Collection
     {
         $counts = MaintenanceRequest::countable()->toBase()->whereBetween('reported_at', $filter->range())
@@ -280,8 +314,8 @@ class ReportService
             ->selectRaw("DATE_FORMAT(reported_at, '%Y-%m') AS month, COUNT(*) AS total")->pluck('total', 'month');
 
         return collect(range(0, 5))
-            ->map(fn (int $i) => $filter->from->addMonths($i))
-            ->map(fn (CarbonImmutable $month) => ['month' => $month, 'count' => (int) $counts->get($month->format('Y-m'), 0)]);
+            ->map(fn (int $i) => $filter->from->addMonths($i)->format('Y-m'))
+            ->mapWithKeys(fn (string $month) => [$month => (int) $counts->get($month, 0)]);
     }
 
     private function usage(ReportFilter $filter): Builder
