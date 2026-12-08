@@ -47,6 +47,15 @@
                     <x-field label="Work performed" name="work_performed" type="textarea" rows="3" :value="$task->work_performed" />
                     <x-field label="Test result" name="test_result" type="textarea" rows="2" :value="$task->test_result" hint="Needed before you can complete the task." />
                     <x-field label="Labor cost" name="labor_cost" type="number" step="0.01" min="0" :value="$task->labor_cost" required hint="For reports only." />
+
+                    <h3>Spare parts used</h3>
+                    <x-parts-used :task="$task" editable />
+                    <div class="part-row">
+                        <x-field label="Part" name="spare_part_id" type="select" :options="$stock" placeholder="Select a part" />
+                        <x-field label="Quantity" name="quantity" type="number" min="1" value="1" />
+                        <button class="btn btn-quiet" type="submit" formnovalidate formaction="{{ route('tasks.parts.add', $task) }}">Add part</button>
+                    </div>
+
                     <div class="form-buttons">
                         <button class="btn btn-quiet" type="submit">Save progress</button>
                         <button class="btn btn-primary" type="submit" formaction="{{ route('tasks.complete', $task) }}">Mark as complete</button>
@@ -63,6 +72,8 @@
                         <dt>Test result</dt><dd class="prose">{{ $task->test_result ?? '—' }}</dd>
                         <dt>Labor cost</dt><dd>{{ number_format($task->labor_cost, 2) }}</dd>
                     </dl>
+                    <h3>Spare parts used</h3>
+                    <x-parts-used :task="$task" />
                 </section>
             @endif
         </div>

@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Enums\TaskStatus;
 use App\Http\Requests\RepairRequest;
 use App\Models\MaintenanceTask;
+use App\Models\SparePart;
 use App\Services\EquipmentHistory;
 use App\Services\RequestWorkflow;
+use App\Services\StockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -43,6 +45,8 @@ class TaskController extends Controller
             'canUpdate' => Gate::allows('update', $task),
             'isCurrent' => $task->isCurrent(),
             'history' => $history->for($task->request->equipment, 8, except: $task->request),
+            'stock' => SparePart::where('quantity_in_stock', '>', 0)->orderBy('name')->get()
+                ->mapWithKeys(fn (SparePart $part) => [$part->id => "{$part->name} ({$part->part_number}), {$part->quantity_in_stock} in stock"])->all(),
         ]);
     }
 
@@ -59,6 +63,30 @@ class TaskController extends Controller
         $this->workflow->saveProgress($task, $http->validated());
 
         return redirect()->route('tasks.show', $task)->with('status', 'Progress saved.');
+    }
+
+    /** The part buttons sit inside the repair form, so withInput() keeps unsaved notes on the page. */
+    public function addPart(Request $http, MaintenanceTask $task, StockService $stock): RedirectResponse
+    {
+        Gate::authorize('update', $task);
+        $data = $http->validate([
+            'spare_part_id' => ['required', 'exists:spare_parts,id'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:100000'],
+        ], ['spare_part_id.required' => 'Choose a part.']);
+        $part = SparePart::findOrFail($data['spare_part_id']);
+        $stock->use($task, $part, (int) $data['quantity']);
+
+        return redirect()->route('tasks.show', $task)->withInput($http->except(['spare_part_id', 'quantity']))
+            ->with('status', "Added {$data['quantity']} × {$part->name}. Stock was updated.");
+    }
+
+    public function removePart(Request $http, MaintenanceTask $task, SparePart $part, StockService $stock): RedirectResponse
+    {
+        Gate::authorize('update', $task);
+        $stock->undoUse($task, $part);
+
+        return redirect()->route('tasks.show', $task)->withInput($http->except(['spare_part_id', 'quantity']))
+            ->with('status', "{$part->name} was returned to stock.");
     }
 
     public function complete(RepairRequest $http, MaintenanceTask $task): RedirectResponse

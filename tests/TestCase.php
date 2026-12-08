@@ -38,4 +38,16 @@ abstract class TestCase extends BaseTestCase
 
         return new UploadedFile($path, $name, test: true);
     }
+
+    /** A server error always fails the test, even if the test only looks at validation messages. */
+    protected function createTestResponse($response, $request)
+    {
+        $result = parent::createTestResponse($response, $request);
+
+        if ($result->getStatusCode() >= 500) {
+            throw $result->exception ?? new \RuntimeException("Server error on {$request->path()}");
+        }
+
+        return $result;
+    }
 }

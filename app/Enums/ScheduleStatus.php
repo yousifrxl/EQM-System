@@ -13,14 +13,17 @@ enum ScheduleStatus: string
     case Overdue = 'Overdue';
     case Done = 'Done'; // the schedule has ended and will not repeat
 
-    /** Status of a running schedule, worked out from its due date (FR-33). */
-    public static function forDueDate(CarbonInterface $due): self
+    /**
+     * Status of a running schedule, worked out from its due date (FR-33). Short intervals
+     * get a shorter "due soon" window, so weekly work is not permanently "Upcoming".
+     */
+    public static function forDueDate(CarbonInterface $due, int $intervalDays): self
     {
         $today = today();
 
         return match (true) {
             $due->lt($today) => self::Overdue,
-            $due->lte($today->copy()->addDays(config('mems.preventive_due_soon_days'))) => self::Upcoming,
+            $due->lte($today->copy()->addDays(min(config('mems.preventive_due_soon_days'), intdiv($intervalDays, 2)))) => self::Upcoming,
             default => self::Scheduled,
         };
     }

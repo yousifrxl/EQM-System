@@ -171,3 +171,17 @@ nav .pagination { margin: 0; --bs-pagination-color: var(--brand); --bs-paginatio
 .tabs { display: flex; gap: 1.4rem; list-style: none; padding: 0; margin: 0 0 1rem; border-bottom: 1px solid var(--line); }
 .tabs a { display: block; padding: .45rem .1rem; color: var(--ink-soft); text-decoration: none; border-bottom: 3px solid transparent; }
 .tabs a.active { color: var(--brand-dark); border-color: var(--brand); font-weight: 650; }
+.form-check-input:not(:checked) { background-color: var(--surface); border-color: #8ba3a8; }
+.form-check-input:checked { background-color: var(--brand); border-color: var(--brand); }
+
+/* Parts on the repair form, schedules, notifications */
+.part-row { display: grid; grid-template-columns: 1fr 6rem auto; gap: .6rem; align-items: start; margin-bottom: 1rem; }
+.part-row .btn { margin-top: 1.75rem; }
+.part-row .field { margin: 0; }
+.row-danger td:first-child { box-shadow: inset 4px 0 0 var(--danger); }
+.notifications { list-style: none; margin: 0 0 1rem; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; }
+.notifications li + li { border-top: 1px solid var(--line); }
+.notifications button { display: grid; gap: .15rem; width: 100%; padding: .8rem 1.1rem; border: 0; border-left: 4px solid transparent; background: none; text-align: left; color: inherit; }
+.notifications button:hover { background: var(--ground); }
+.notifications .unread button { border-left-color: var(--brand); background: var(--brand-tint); font-weight: 600; }
+.notifications small { font-weight: 400; color: var(--ink-soft); }

@@ -14,11 +14,14 @@ use Illuminate\Support\Str;
 /** Creates in-app notifications (FR-34 to FR-38). */
 class Notifier
 {
-    /** @param iterable<User|null> $users */
-    public function send(iterable $users, NotificationType $type, string $message, Model $related): void
+    /**
+     * @param  iterable<User|null>  $users
+     * @param  bool  $includeActor  Normally people get no alert for their own action.
+     */
+    public function send(iterable $users, NotificationType $type, string $message, Model $related, bool $includeActor = false): void
     {
         collect($users)
-            ->filter(fn (?User $user) => $user?->is_active && $user->id !== Auth::id()) // no alert for your own action
+            ->filter(fn (?User $user) => $user?->is_active && ($includeActor || $user->id !== Auth::id()))
             ->unique('id')
             ->each(fn (User $user) => Notification::create([
                 'user_id' => $user->id,
@@ -30,9 +33,9 @@ class Notifier
             ]));
     }
 
-    /** @return Collection<int, User> */
+    /** @return Collection<int, User|null> */
     public function officers(): Collection
     {
-        return User::active()->withRole(Role::MaintenanceOfficer)->get();
+        return User::active()->withRole(Role::MaintenanceOfficer)->get()->toBase();
     }
 }

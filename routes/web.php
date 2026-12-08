@@ -5,8 +5,11 @@ use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MaintenanceRequestController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\SparePartController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
@@ -17,7 +20,7 @@ Route::middleware('guest')->group(function () {
     Route::post('login', [LoginController::class, 'store']);
 });
 
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth', 'active', 'daily'])->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
 
     // Sends each role to its own start page.
@@ -83,5 +86,23 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('tasks/{task}/start', [TaskController::class, 'start'])->name('tasks.start');
         Route::put('tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
         Route::put('tasks/{task}/complete', [TaskController::class, 'complete'])->name('tasks.complete');
+        Route::put('tasks/{task}/parts', [TaskController::class, 'addPart'])->name('tasks.parts.add');
+        Route::put('tasks/{task}/parts/{part}/remove', [TaskController::class, 'removePart'])->name('tasks.parts.remove');
+        Route::post('schedules/{schedule}/complete', [ScheduleController::class, 'complete'])->name('schedules.complete');
     });
+
+    // Spare parts and preventive schedules
+    Route::middleware('role:MaintenanceOfficer')->group(function () {
+        Route::resource('parts', SparePartController::class)->except(['show', 'destroy']);
+        Route::patch('parts/{part}/stock', [SparePartController::class, 'adjust'])->name('parts.adjust');
+        Route::resource('schedules', ScheduleController::class)->only(['create', 'store', 'edit', 'update']);
+        Route::patch('schedules/{schedule}/end', [ScheduleController::class, 'end'])->name('schedules.end');
+    });
+    Route::resource('schedules', ScheduleController::class)->only(['index', 'show'])
+        ->middleware('role:MaintenanceOfficer,Technician');
+
+    // Every role has notifications. Users only ever reach their own.
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/read', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
 });

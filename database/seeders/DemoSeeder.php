@@ -232,7 +232,7 @@ class DemoSeeder extends Seeder
                 'interval_days' => $interval,
                 'last_done_date' => $lastDone,
                 'next_due_date' => $due,
-                'status' => ScheduleStatus::forDueDate($due),
+                'status' => ScheduleStatus::forDueDate($due, $interval),
             ]);
 
             PreventiveMaintenanceLog::create([

@@ -56,9 +56,23 @@ class PreventiveSchedule extends Model
         $query->active()->whereDate('next_due_date', '<', today());
     }
 
+    /** Filters by today's real status. The date rule is the same as in ScheduleStatus::forDueDate(). */
+    public function scopeWithCurrentStatus(Builder $query, ScheduleStatus $status): void
+    {
+        $dueSoon = 'next_due_date <= DATE_ADD(?, INTERVAL LEAST(?, FLOOR(interval_days / 2)) DAY)';
+        $bindings = [today()->toDateString(), config('mems.preventive_due_soon_days')];
+
+        match ($status) {
+            ScheduleStatus::Done => $query->where('is_active', false),
+            ScheduleStatus::Overdue => $query->overdue(),
+            ScheduleStatus::Upcoming => $query->active()->whereDate('next_due_date', '>=', today())->whereRaw($dueSoon, $bindings),
+            ScheduleStatus::Scheduled => $query->active()->whereRaw("NOT ($dueSoon)", $bindings),
+        };
+    }
+
     /** Always correct for today, even before the daily check has run. */
     public function currentStatus(): ScheduleStatus
     {
-        return $this->is_active ? ScheduleStatus::forDueDate($this->next_due_date) : ScheduleStatus::Done;
+        return $this->is_active ? ScheduleStatus::forDueDate($this->next_due_date, $this->interval_days) : ScheduleStatus::Done;
     }
 }
