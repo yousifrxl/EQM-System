@@ -1,5 +1,9 @@
 @php($query = ['type' => $type->value, 'from' => $filter->from->toDateString(), 'to' => $filter->to->toDateString(), 'department' => $filter->departmentId, 'equipment' => $filter->equipmentId])
 <x-layout title="Reports">
+    <x-slot:actions>
+        <a class="button" href="{{ route('reports.print', $query) }}" target="_blank" rel="noopener">Export PDF</a>
+        <a class="button" href="{{ route('reports.csv', $query) }}">Export Excel (CSV)</a>
+    </x-slot>
     <form class="filters" method="get">
         <x-field label="Report" name="type" type="select" :value="$type" :options="App\Enums\ReportType::options()" />
         <x-field label="From" name="from" type="date" :value="$query['from']" required />
@@ -11,8 +15,6 @@
     <section>
         <h2>{{ $type->label() }}, {{ $filter->from->format('j M Y') }} to {{ $filter->to->format('j M Y') }}</h2>
         <x-report-table :report="$report" />
-        <p class="quiet mt-2">{{ $report['note'] }}</p>
-        <a class="button" href="{{ route('reports.print', $query) }}" target="_blank" rel="noopener">Export PDF</a>
-        <a class="button" href="{{ route('reports.csv', $query) }}">Export Excel (CSV)</a>
+        <p class="quiet mt-3">{{ $report['note'] }}</p>
     </section>
 </x-layout>

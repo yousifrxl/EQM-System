@@ -4,12 +4,11 @@
             <p class="none">No departments yet.</p>
         @else
             <div class="scroll"><table class="linked">
-                <thead><tr><th>Name</th><th>Location</th><th class="number">Users</th><th class="number">Equipment</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+                <thead><tr><th>Name</th><th class="number">Users</th><th class="number">Equipment</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
                 <tbody>
                 @foreach ($departments as $department)
                     <tr>
-                        <td><a href="{{ route('departments.edit', $department) }}">{{ $department->name }}</a></td>
-                        <td>{{ $department->location }}</td>
+                        <td><x-cell :title="$department->name" :href="route('departments.edit', $department)" :sub="[$department->location]" /></td>
                         <td class="number">{{ $department->users_count }}</td>
                         <td class="number">{{ $department->equipment_count }}</td>
                         <td>
@@ -31,9 +30,11 @@
         <h2>New department</h2>
         <form method="post" action="{{ route('departments.store') }}">
             @csrf
-            <x-field label="Name" name="name" required maxlength="120" />
-            <x-field label="Location" name="location" maxlength="200" />
-            <div class="buttons"><button class="main" type="submit">Add department</button></div>
+            <div class="fields">
+                <x-field label="Name" name="name" required maxlength="120" />
+                <x-field label="Location" name="location" maxlength="200" />
+            </div>
+            <div class="buttons mt-1"><button class="main" type="submit">Add department</button></div>
         </form>
     </section>
 </x-layout>

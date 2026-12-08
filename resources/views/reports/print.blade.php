@@ -7,8 +7,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="print-page" data-print>
-<p class="no-print message note">In the print window, choose <strong>Save as PDF</strong> as the printer. <button type="button" data-print-again>Print again</button></p>
-<h1>{{ $type->label() }}</h1>
+<p class="no-print message">In the print window, choose <strong>Save as PDF</strong> as the printer. <button type="button" data-print-again>Print again</button></p>
+<h1 class="mb-1">{{ $type->label() }}</h1>
 <p>{{ $filter->from->format('j M Y') }} to {{ $filter->to->format('j M Y') }}, {{ $department ?? 'All departments' }}, {{ $device ?? 'All equipment' }}</p>
 <x-report-table :report="$report" />
 <p class="quiet mt-2">{{ $report['note'] }}</p>

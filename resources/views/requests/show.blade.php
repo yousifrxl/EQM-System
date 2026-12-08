@@ -5,7 +5,8 @@
     $device = $request->equipment;
     $task = $request->currentTask;
 @endphp
-<x-layout :title="'Request '.$request->request_no" :subtitle="$request->wasRejected() ? 'Rejected' : $request->status->label()">
+<x-layout :title="$device->title()" :subtitle="$request->request_no">
+    <x-slot:state><x-request-status :request="$request" /></x-slot>
     <x-slot:actions>
         @if ($viewer->hasRole(Role::MaintenanceOfficer))
             @switch ($request->status)
@@ -35,80 +36,80 @@
     <x-progress :request="$request" />
 
     @if ($request->wasRejected())
-        <p class="message note">Closed without a repair. Reason: {{ $request->latestLog?->note }}</p>
+        <p class="message">Closed without a repair. Reason: {{ $request->latestLog?->note }}</p>
     @elseif ($request->isWaitingForInfo())
-        <p class="message note">The maintenance officer asks: <strong>{{ $request->latestLog->note }}</strong></p>
+        <p class="message">The maintenance officer asks: <strong>{{ $request->latestLog->note }}</strong></p>
     @endif
 
-    @can('respond', $request)
-        <section>
-            <h2>Your answer</h2>
-            <form method="post" action="{{ route('requests.respond', $request) }}" enctype="multipart/form-data">
-                @csrf
-                <x-field label="Answer" name="answer" type="textarea" rows="4" maxlength="500" required />
-                <x-photo-upload label="More photos" />
-                <div class="buttons"><button class="main" type="submit">Send answer</button></div>
-            </form>
-        </section>
-    @endcan
+    <div class="split">
+        <aside aria-label="Details">
+            <dl>
+                <x-fact label="Priority"><x-priority :request="$request" /></x-fact>
+                <x-fact label="Technician">{{ $task?->technician->full_name }}</x-fact>
+                <x-fact label="Finish by">{{ $task?->target_completion_date?->format('j M Y') }}</x-fact>
+                <x-fact label="Where">{{ collect([$device->department->name, $device->location])->filter()->implode(', ') }}</x-fact>
+                <x-fact label="Device">@if ($viewer->hasRole(Role::DepartmentStaff)){{ $device->asset_code }}@else<a href="{{ route('equipment.show', $device) }}">{{ $device->asset_code }}</a>@endif</x-fact>
+                <x-fact label="Reported">{{ $request->reporter->full_name }}, {{ $request->reported_at->format('j M Y, H:i') }}</x-fact>
+            </dl>
+        </aside>
+        <div>
+            @can('respond', $request)
+                <section>
+                    <h2>Your answer</h2>
+                    <form method="post" action="{{ route('requests.respond', $request) }}" enctype="multipart/form-data">
+                        @csrf
+                        <x-field label="Answer" name="answer" type="textarea" rows="4" maxlength="500" required />
+                        <x-photo-upload label="More photos" />
+                        <div class="buttons"><button class="main" type="submit">Send answer</button></div>
+                    </form>
+                </section>
+            @endcan
 
-    <section>
-        <h2>Device</h2>
-        <dl>
-            <x-fact label="Device">@if ($viewer->hasRole(Role::DepartmentStaff)){{ $device->title() }}@else<a href="{{ route('equipment.show', $device) }}">{{ $device->title() }}</a>@endif {{ $device->asset_code }}</x-fact>
-            <x-fact label="Where">{{ collect([$device->department->name, $device->location])->filter()->implode(', ') }}</x-fact>
-        </dl>
-    </section>
+            <section>
+                <h2>Fault</h2>
+                <p class="lead-text">{{ $request->description }}</p>
+                <x-photos :attachments="$request->attachments" />
+            </section>
 
-    <section>
-        <h2>Fault</h2>
-        <dl>
-            <x-fact label="Description">{{ $request->description }}</x-fact>
-            <x-fact label="Reported">{{ $request->reported_at->format('j M Y, H:i') }} by {{ $request->reporter->full_name }}</x-fact>
-            <x-fact label="Priority"><x-priority :request="$request" /></x-fact>
-        </dl>
-        <x-photos :attachments="$request->attachments" />
-    </section>
-
-    @unless ($request->wasRejected())
-        <section>
-            <h2>Repair</h2>
-            @if ($task)
-                <dl>
-                    <x-fact label="Technician">{{ $task->technician->full_name }}</x-fact>
-                    <x-fact label="Finish by">{{ $task->target_completion_date?->format('j M Y') }}</x-fact>
-                    <x-fact label="Work done">{{ $task->work_performed }}</x-fact>
-                    <x-fact label="Test result">{{ $task->test_result }}</x-fact>
-                </dl>
-            @else
-                <p class="none">Not assigned yet.</p>
+            @if ($task && ! $request->wasRejected())
+                <section>
+                    <h2>Repair</h2>
+                    @if ($task->work_performed)
+                        <dl>
+                            <x-fact label="Work done">{{ $task->work_performed }}</x-fact>
+                            <x-fact label="Test result">{{ $task->test_result }}</x-fact>
+                        </dl>
+                    @else
+                        <p class="none">No work recorded yet.</p>
+                    @endif
+                </section>
             @endif
-        </section>
-    @endunless
 
-    @if ($request->tasks->count() > 1)
-        <section>
-            <h2>Earlier assignments</h2>
-            <div class="scroll"><table>
-                <thead><tr><th>Assigned</th><th>Technician</th><th>Work done</th></tr></thead>
-                <tbody>
-                @foreach ($request->tasks->sortBy('id')->slice(0, -1) as $earlier)
-                    <tr><td class="fixed">{{ $earlier->assigned_at->format('j M Y, H:i') }}</td><td>{{ $earlier->technician->full_name }}</td><td class="long">{{ $earlier->work_performed ?? 'Given to another technician' }}</td></tr>
-                @endforeach
-                </tbody>
-            </table></div>
-        </section>
-    @endif
+            @if ($request->tasks->count() > 1)
+                <section>
+                    <h2>Earlier assignments</h2>
+                    <div class="scroll"><table>
+                        <thead><tr><th>Assigned</th><th>Work done</th><th>Technician</th></tr></thead>
+                        <tbody>
+                        @foreach ($request->tasks->sortBy('id')->slice(0, -1) as $earlier)
+                            <tr><td class="fixed">{{ $earlier->assigned_at->format('j M Y, H:i') }}</td><td class="long">{{ $earlier->work_performed ?? 'Given to another technician' }}</td><td class="fixed">{{ $earlier->technician->full_name }}</td></tr>
+                        @endforeach
+                        </tbody>
+                    </table></div>
+                </section>
+            @endif
 
-    <section>
-        <h2>Log</h2>
-        <div class="scroll"><table>
-            <thead><tr><th>Time</th><th>Status</th><th>By</th><th>Note</th></tr></thead>
-            <tbody>
-            @foreach ($request->statusLogs as $log)
-                <tr><td class="fixed">{{ $log->changed_at->format('j M Y, H:i') }}</td><td>{{ $log->new_status->label() }}</td><td>{{ $log->actor->full_name }}</td><td class="long">{{ $log->note }}</td></tr>
-            @endforeach
-            </tbody>
-        </table></div>
-    </section>
+            <section>
+                <h2>Log</h2>
+                <div class="scroll"><table>
+                    <thead><tr><th>Time</th><th>Status</th><th>By</th></tr></thead>
+                    <tbody>
+                    @foreach ($request->statusLogs as $log)
+                        <tr><td class="fixed">{{ $log->changed_at->format('j M Y, H:i') }}</td><td class="long"><x-status :of="$log->new_status" />@if ($log->note)<div class="quiet">{{ $log->note }}</div>@endif</td><td class="fixed">{{ $log->actor->full_name }}</td></tr>
+                    @endforeach
+                    </tbody>
+                </table></div>
+            </section>
+        </div>
+    </div>
 </x-layout>

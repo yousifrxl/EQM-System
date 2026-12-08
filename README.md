@@ -60,8 +60,8 @@ All demo accounts use the password in `DEMO_PASSWORD` in `.env`.
 
 This follows the General Scenario. Use a private window for each person, so they can all stay signed in.
 
-1. **F. Ali** (staff): *Report a fault*. Choose EQ-0013, describe the fault, tick *Cannot be used*, add a photo and submit.
-2. **H. Faraj** (officer): open *Notifications*, open the new request, then *Start review*. Choose the effect on services and watch the suggested priority. Assign A. Salem.
+1. **F. Ali** (staff): *Report a fault*. Choose EQ-0013, describe the fault, tick *The device cannot be used*, add a photo and submit.
+2. **H. Faraj** (officer): click the bell, open the new request, then *Start review*. Choose the effect on services and watch the suggested priority. Assign A. Salem.
 3. **A. Salem** (technician): open the repair and *Start repair*. Add a part and try a quantity above the stock. Try *Repair complete* without a test result. Then fill it in and complete.
 4. **F. Ali**: open the request, check the dates of each step and *Confirm and close request*.
 5. **H. Faraj**: open EQ-0013 to see its history, then *Preventive* for the overdue work.
@@ -124,10 +124,10 @@ Measured on the development PC (24 threads, XAMPP default settings) through Apac
 
 | Page | One user | 50 users at once, slowest |
 |---|---|---|
-| Equipment list and search | 0.1 s | 1.1 s |
-| Request list and search | 0.2 s | 0.9 s |
-| Repairs | 0.1 s | 0.9 s |
-| Dashboard | 0.1 s | 1.0 s |
+| Equipment list and search | 0.3 s | 1.2 s |
+| Request list and search | 0.3 s | 1.6 s |
+| Repairs | 0.2 s | 1.1 s |
+| Today and Overview | 0.3 s | 1.5 s |
 | Report over 6 months | 0.8 s | not a target, see below |
 | Report over 3 years | 1.1 s | not a target, see below |
 
@@ -171,7 +171,7 @@ Preventive alerts are checked on the first page opened each day. On a server wit
 
 ## Change the design
 
-The hospital name in the top bar is `HOSPITAL_NAME` in `.env`. Colours are at the top of `resources/css/app.css`, and the shared frame is `resources/views/components/layout.blade.php`.
+The hospital name above the menu is `HOSPITAL_NAME` in `.env`. Colours and sizes are at the top of `resources/css/app.css`, the frame is `resources/views/components/layout.blade.php`, and the menu with its icons is `Role::menu()` in `app/Enums/Role.php`. The font is IBM Plex Sans (SIL Open Font License) and the icons are from Tabler Icons (MIT).
 
 Edit `resources/css/app.css` or `resources/js`, then run `npm install` once and `npm run build`. The result in `public/build` is part of the repository, so other computers do not need Node.js.
 
@@ -196,7 +196,7 @@ Edit `resources/css/app.css` or `resources/js`, then run `npm install` once and 
 
 ## Known gaps
 
-- **Browsers (NFR-10):** checked in Microsoft Edge at desktop and tablet width. Firefox still needs a check by hand.
+- **Browsers (NFR-10):** checked in Microsoft Edge at desktop, tablet and phone width. Firefox still needs a check by hand.
 - **Usability (NFR-08):** the 3-minute target for a first fault report needs a trial with real staff.
 - **MySQL 8 (NFR-12):** developed and tested on MariaDB 10.4 from XAMPP. It uses only features that MySQL 8 also has, but it has not been run there.
 - **Arabic interface (NFR-16, optional):** not built. Arabic text can be entered in every field.

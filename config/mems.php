@@ -2,7 +2,7 @@
 
 return [
 
-    // Shown in the top bar and on printed reports.
+    // Shown above the menu and on printed reports.
     'hospital' => env('HOSPITAL_NAME', 'General Hospital'),
 
     /*

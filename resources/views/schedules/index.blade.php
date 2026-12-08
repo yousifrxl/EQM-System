@@ -1,28 +1,25 @@
 @php($isOfficer = auth()->user()->hasRole(App\Enums\Role::MaintenanceOfficer))
-<x-layout :title="$isOfficer ? 'Preventive maintenance' : 'My preventive work'">
+<x-layout title="Preventive maintenance">
     @if ($isOfficer)
         <x-slot:actions><a class="button main" href="{{ route('schedules.create') }}">New schedule</a></x-slot>
     @endif
-    <form class="filters" method="get">
+    <x-filters>
         <x-field label="Status" name="status" type="select" :value="request('status')" :options="App\Enums\ScheduleStatus::options()" placeholder="All running" />
         <x-field label="Due" name="due" type="select" :value="request('due')" :options="['month' => 'This month']" placeholder="Any time" />
-        <button type="submit">Find</button>
-    </form>
+    </x-filters>
     @if ($schedules->isEmpty())
-        <p class="none">No preventive work found.</p>
+        <p class="none">No preventive work found.@if (request()->query()) <a href="{{ route('schedules.index') }}">Show all</a>@endif</p>
     @else
         <div class="scroll"><table class="linked">
-            <thead><tr><th>Work</th><th>Device</th><th>Department</th><th>Every</th><th>Next due</th><th>Status</th><th>Technician</th></tr></thead>
+            <thead><tr><th>Device</th><th>Work</th>@if ($isOfficer)<th>Technician</th>@endif<th>Status</th><th>Next due</th></tr></thead>
             <tbody>
             @foreach ($schedules as $schedule)
                 <tr @class(['past' => ! $schedule->is_active])>
-                    <td><a href="{{ route('schedules.show', $schedule) }}">{{ $schedule->title }}</a></td>
-                    <td>{{ $schedule->equipment->title() }} <span class="quiet">{{ $schedule->equipment->asset_code }}</span></td>
-                    <td>{{ $schedule->equipment->department->name }}</td>
-                    <td class="fixed">{{ $schedule->interval_days }} days</td>
+                    <td><x-cell :title="$schedule->equipment->title()" :href="route('schedules.show', $schedule)" :sub="[$schedule->equipment->asset_code, $schedule->equipment->department->name]" /></td>
+                    <td>{{ $schedule->title }}<br><small class="quiet">Every {{ $schedule->interval_days }} days</small></td>
+                    @if ($isOfficer)<td class="fixed">{{ $schedule->technician->full_name }}</td>@endif
+                    <td><x-status :of="$schedule->currentStatus()" /></td>
                     <td class="fixed"><x-due :schedule="$schedule" /></td>
-                    <td>{{ $schedule->currentStatus()->label() }}</td>
-                    <td>{{ $schedule->technician->full_name }}</td>
                 </tr>
             @endforeach
             </tbody>

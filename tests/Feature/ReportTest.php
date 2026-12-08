@@ -184,6 +184,17 @@ class ReportTest extends TestCase
         $this->assertSame([$this->xray->id], $page->viewData('frequent')->keys()->all());
     }
 
+    public function test_the_officer_sees_late_repairs_that_are_still_open(): void
+    {
+        $assigned = MaintenanceTask::factory()->create(['target_completion_date' => today()->subDays(2)]);
+        $started = MaintenanceTask::factory()->inProgress()->create(['target_completion_date' => today()->subDay()]);
+        MaintenanceTask::factory()->create(['target_completion_date' => today()]);
+        MaintenanceTask::factory()->create(['target_completion_date' => today()->subDay(), 'status' => 'Complete', 'started_at' => now()->subHours(2), 'ended_at' => now(), 'test_result' => 'Passed']);
+
+        $late = $this->actingAs($this->user(Role::MaintenanceOfficer))->get(route('dashboard'))->assertOk()->viewData('lateRepairs');
+        $this->assertSame([2, [$assigned->id, $started->id]], [$late['total'], $late['rows']->modelKeys()]);
+    }
+
     public function test_empty_system_shows_a_working_dashboard_for_the_officer(): void
     {
         MaintenanceTask::query()->each(fn ($task) => $task->parts()->detach());

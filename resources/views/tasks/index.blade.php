@@ -1,22 +1,23 @@
-<x-layout :title="$finished ? 'Finished repairs' : 'My repairs'">
-    <x-slot:actions>@if ($finished)<a href="{{ route('tasks.index') }}">Open repairs</a>@else<a href="{{ route('tasks.index', ['show' => 'finished']) }}">Finished repairs</a>@endif</x-slot>
+<x-layout title="Repairs">
+    <nav class="tabs" aria-label="Repairs">
+        <a href="{{ route('tasks.index') }}" @unless ($finished) aria-current="page" @endunless>Open</a>
+        <a href="{{ route('tasks.index', ['show' => 'finished']) }}" @if ($finished) aria-current="page" @endif>Finished</a>
+    </nav>
     @if ($tasks->isEmpty())
         <p class="none">{{ $finished ? 'No finished repairs yet.' : 'You have no open repairs.' }}</p>
     @else
         <div class="scroll"><table class="linked">
-            <thead><tr><th>Request</th><th>Device</th><th>Where</th><th>Fault</th><th>Priority</th><th>{{ $finished ? 'Finished' : 'Finish by' }}</th><th>Status</th></tr></thead>
+            <thead><tr><th>Device</th><th>Fault</th><th>Priority</th><th>Status</th><th>{{ $finished ? 'Finished' : 'Finish by' }}</th></tr></thead>
             <tbody>
             @foreach ($tasks as $task)
                 @php($device = $task->request->equipment)
                 @php($late = ! $finished && $task->target_completion_date?->lt(today()))
                 <tr>
-                    <td class="fixed"><a href="{{ route('tasks.show', $task) }}">{{ $task->request->request_no }}</a></td>
-                    <td>{{ $device->title() }} <span class="quiet">{{ $device->asset_code }}</span></td>
-                    <td>{{ collect([$device->department->name, $device->location])->filter()->implode(', ') }}</td>
+                    <td><x-cell :title="$device->title()" :href="route('tasks.show', $task)" :sub="[$task->request->request_no, $device->department->name, $device->location]" /></td>
                     <td class="long">{{ Str::limit($task->request->description, 120) }}</td>
                     <td><x-priority :request="$task->request" /></td>
-                    <td class="fixed">@if ($late)<b class="urgent">{{ $task->target_completion_date->format('j M Y') }}, late</b>@else{{ ($finished ? $task->ended_at : $task->target_completion_date)?->format('j M Y') }}@endif</td>
-                    <td>{{ $task->status->label() }}</td>
+                    <td><x-status :of="$task->status" /></td>
+                    <td @class(['fixed', 'urgent' => $late])>{{ ($finished ? $task->ended_at : $task->target_completion_date)?->format('j M Y') }}{{ $late ? ', late' : '' }}</td>
                 </tr>
             @endforeach
             </tbody>

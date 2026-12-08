@@ -8,14 +8,13 @@
         <p class="none">You have no notifications.</p>
     @else
         <div class="scroll"><table class="linked">
-            <thead><tr><th>Received</th><th>Message</th><th>About</th><th></th></tr></thead>
+            <thead><tr><th>Message</th><th></th><th>Received</th></tr></thead>
             <tbody>
             @foreach ($notifications as $notification)
                 <tr @class(['past' => $notification->read_at])>
+                    <td><form method="post" action="{{ route('notifications.open', $notification) }}">@csrf<button class="plain notice" type="submit">{{ $notification->message }}</button></form><br><small class="quiet">{{ $notification->type->label() }}</small></td>
+                    <td>@unless ($notification->read_at)<x-status label="New" :mark="1" tone="blue" />@endunless</td>
                     <td class="fixed">{{ $notification->created_at->format('j M Y, H:i') }}</td>
-                    <td><form method="post" action="{{ route('notifications.open', $notification) }}">@csrf<button class="plain" type="submit">{{ $notification->message }}</button></form></td>
-                    <td>{{ $notification->type->label() }}</td>
-                    <td>@unless ($notification->read_at)<b>New</b>@endunless</td>
                 </tr>
             @endforeach
             </tbody>

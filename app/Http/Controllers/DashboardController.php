@@ -33,7 +33,7 @@ class DashboardController extends Controller
             ...($isOfficer ? [
                 'toReview' => $this->first($waiting(MaintenanceRequest::whereIn('status', [RequestStatus::Submitted, RequestStatus::UnderReview]))),
                 'lateRepairs' => $this->first(MaintenanceTask::with(['request.equipment.department', 'technician'])->current()
-                    ->where('status', '!=', TaskStatus::Complete)->whereDate('target_completion_date', '<', today())->orderBy('target_completion_date')),
+                    ->whereIn('status', [TaskStatus::Assigned, TaskStatus::InProgress])->whereDate('target_completion_date', '<', today())->orderBy('target_completion_date')),
                 'toClose' => $this->first($waiting(MaintenanceRequest::where('status', RequestStatus::Complete))),
                 'lowStock' => $this->first(SparePart::lowStock()->orderBy('name')),
             ] : [

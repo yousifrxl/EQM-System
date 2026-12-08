@@ -4,7 +4,7 @@
     <label for="photos">{{ $label }}</label>
     <div>
         <input type="file" id="photos" name="photos[]" accept="image/jpeg,image/png" multiple aria-describedby="photos-hint">
-        <small id="photos-hint">JPG or PNG, up to {{ config('mems.uploads.max_files') }}, 5 MB each</small>
+        <small id="photos-hint">Up to {{ config('mems.uploads.max_files') }} photos, JPG or PNG, 5 MB each</small>
         <p class="problem" data-photo-error role="alert">{{ $messages->implode(' ') }}</p>
         <div class="photos" data-photo-previews></div>
     </div>
