@@ -13,7 +13,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Equipment extends Model
 {
-    use HasFactory;
+    use HasFactory, Searchable;
+
+    public const CANNOT_RETIRE = 'This device has an open maintenance request. Finish or reject the request before retiring the device.';
 
     protected $table = 'equipment';
 

@@ -16,7 +16,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  */
 class User extends Authenticatable
 {
-    use HasFactory;
+    use HasFactory, Searchable;
 
     /** Tells Laravel's login which column holds the hashed password. */
     protected $authPasswordName = 'password_hash';

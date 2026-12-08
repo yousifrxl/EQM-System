@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class SparePart extends Model
 {
-    use HasFactory;
+    use HasFactory, Searchable;
 
     // quantity_in_stock changes only through StockService, so every change is checked and logged.
     protected $fillable = ['part_number', 'name', 'reorder_level', 'unit_cost'];
