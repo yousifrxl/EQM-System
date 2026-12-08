@@ -1,0 +1,3 @@
+# This project sits inside XAMPP's htdocs, so without this rule Apache would
+# serve .env, storage/ and the source code. Only public/ may be reached.
+Require all denied
