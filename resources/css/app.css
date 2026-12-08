@@ -188,7 +188,7 @@ nav .pagination { margin: 0; --bs-pagination-color: var(--brand); --bs-paginatio
 h3[id], form[id] { scroll-margin-top: 80px; }
 
 /* Dashboard and reports */
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.2rem; }
 .tile { display: grid; gap: .2rem; padding: 1rem 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: .6rem; color: var(--ink); text-decoration: none; }
 .tile span { color: var(--ink-soft); font-size: .88rem; }
 .tile strong { font-size: 1.9rem; font-weight: 650; line-height: 1.15; }
@@ -214,3 +214,4 @@ a.tile:hover { border-color: var(--brand); }
     .table-wrap { border: 0; overflow: visible; }
     .table tr { break-inside: avoid; }
 }
+@media (max-width: 991px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
