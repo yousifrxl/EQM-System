@@ -1,6 +1,6 @@
 # UI polish: progress log
 
-**Next step:** 5. Pages batch A: Today and Overview (dashboard.blade.php: kicker, brief sentence, 6-month lines), request list, request page. Then stop for your check.
+**Next step:** 5 (in progress): Today and Overview done; next the request list (6-month line per row) and the request page (line in the right column), then stop for your check.
 
 **Branch:** `polished-ui`. The approved fallback design is on `main`.
 
@@ -17,3 +17,4 @@ and add a row below with the commit.
 | 2026-12-09 | 3 | Frame: ink mark with a white cross, menu without icons but with counts (open requests, late checks, open repairs), rounded search and bell, wider page margins, new sign-in card. Tabular figures kept to number columns (they spaced out punctuation). | step 3 commit |
 | 2026-12-09 | 4 (part) | Saved mid-step because the computer was shutting down. Pulse service and components written, not yet wired into pages or styled. | WIP commit |
 | 2026-12-09 | 4 | Styles for the 6-month line and its key, the brief sentence, page kicker, roomier rows, 40 px controls. Components are checked on real pages instead of a separate sample page. | step 4 commit |
+| 2026-12-09 | 5 (part) | Today and Overview rebuilt like sample A: date line, summary sentence with linked counts, work lists with 6-month lines and key, figures, faults per month, most faults. | step 5 part commit |

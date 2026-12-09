@@ -10,5 +10,5 @@
         </tr>
     @endforeach
     </tbody>
+    <x-slot:after>@if ($key)<x-pulse-key />@endif</x-slot>
 </x-work>
-@if ($key && $work['total'])<x-pulse-key />@endif
