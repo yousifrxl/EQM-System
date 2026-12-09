@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample C: Paper record</title>
+<style>
+@import "../../../tools/node_modules/@fontsource/newsreader/500.css";
+@import "../../../tools/node_modules/@fontsource/newsreader/600.css";
+@import "../../../tools/node_modules/@fontsource/newsreader/400-italic.css";
+@import "../../../tools/node_modules/@fontsource/source-sans-3/400.css";
+@import "../../../tools/node_modules/@fontsource/source-sans-3/600.css";
+:root {
+  --paper: #f3eee4; --card: #fffdf8; --ink: #1f2430; --quiet: #626470; --rule: #d9d1c1; --faint: #ebe4d6;
+  --navy: #253a6e; --stamp-red: #a8322a; --stamp-green: #2e6a46; --stamp-ink: #253a6e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 "Source Sans 3", system-ui, sans-serif; }
+a { color: inherit; text-decoration: none; }
+.serif { font-family: "Newsreader", Georgia, serif; }
+.top { display: flex; align-items: center; gap: 28px; padding: 0 44px; height: 64px; border-bottom: 1px solid var(--rule); background: var(--paper); }
+.top .name { font: 600 19px "Newsreader", Georgia, serif; letter-spacing: -.01em; }
+.top .name span { font: italic 400 15px "Newsreader", Georgia, serif; color: var(--quiet); margin-left: 6px; }
+.top nav { display: flex; gap: 22px; margin-left: 20px; }
+.top nav a { color: var(--quiet); padding: 20px 0 19px; border-bottom: 2px solid transparent; }
+.top nav a[aria-current] { color: var(--ink); border-color: var(--ink); font-weight: 600; }
+.top .me { margin-left: auto; font-size: 14px; color: var(--quiet); }
+main { max-width: 1080px; margin: 0 auto; padding: 44px 44px 60px; }
+.dateline { display: flex; align-items: baseline; gap: 16px; border-bottom: 3px double var(--ink); padding-bottom: 14px; margin-bottom: 34px; }
+h1 { margin: 0; font: 600 46px/1 "Newsreader", Georgia, serif; letter-spacing: -.02em; }
+.dateline p { margin: 0; font: italic 400 19px "Newsreader", Georgia, serif; color: var(--quiet); }
+.dateline .count { margin-left: auto; font-size: 15px; color: var(--quiet); }
+h2 { font: 600 24px "Newsreader", Georgia, serif; margin: 0 0 14px; display: flex; align-items: baseline; gap: 12px; }
+h2 small { font: 400 15px "Source Sans 3", sans-serif; color: var(--quiet); }
+h2 a { margin-left: auto; font: 600 14px "Source Sans 3", sans-serif; color: var(--navy); border-bottom: 1px solid currentColor; }
+section { margin-bottom: 42px; }
+/* A record card: the entry on the left, its stamps in the margin on the right */
+.card { display: grid; grid-template-columns: 1fr 200px; background: var(--card); border: 1px solid var(--rule); border-radius: 3px; margin-bottom: 12px; box-shadow: 0 1px 0 var(--faint), 0 6px 14px -12px rgba(60, 45, 20, .35); }
+.card:hover { border-color: #b9ae98; }
+.entry { padding: 18px 22px 18px; }
+.entry .no { font: 600 12.5px "Source Sans 3", sans-serif; letter-spacing: .08em; color: var(--quiet); }
+.entry h3 { margin: 2px 0 6px; font: 600 21px/1.25 "Newsreader", Georgia, serif; }
+.entry h3 small { font: 400 15px "Source Sans 3", sans-serif; color: var(--quiet); margin-left: 6px; }
+.entry p { margin: 0; font: italic 400 18px/1.45 "Newsreader", Georgia, serif; color: #343846; }
+.margin { border-left: 1px dashed var(--rule); padding: 16px 16px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.stamp { display: inline-block; border: 1.6px solid currentColor; border-radius: 3px; padding: 2px 8px 1px; font: 600 11.5px/1.5 "Source Sans 3", sans-serif; letter-spacing: .1em; color: var(--stamp-ink); transform: rotate(-1.5deg); }
+.stamp.red { color: var(--stamp-red); transform: rotate(1deg); }
+.stamp.green { color: var(--stamp-green); transform: rotate(-.5deg); }
+.stamp.faint { color: #9a9585; border-style: dashed; transform: none; }
+.ledger { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--rule); }
+.ledger th { text-align: left; font: 600 12.5px "Source Sans 3", sans-serif; letter-spacing: .08em; color: var(--quiet); padding: 10px 16px; border-bottom: 1px solid var(--ink); }
+.ledger td { padding: 12px 16px; border-bottom: 1px solid var(--faint); }
+.ledger td.num { text-align: right; font-variant-numeric: tabular-nums oldstyle-nums; font: 500 18px "Newsreader", Georgia, serif; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+.figs { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--card); border: 1px solid var(--rule); }
+.figs div { padding: 16px 18px; border-right: 1px solid var(--faint); }
+.figs div:last-child { border-right: 0; }
+.figs b { display: block; font: 600 34px/1 "Newsreader", Georgia, serif; }
+.figs span { font-size: 14px; color: var(--quiet); }
+footer { margin-top: 30px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--quiet); }
+.menu { display: none; }
+@media (max-width: 900px) {
+  .top { padding: 0 18px; } .top nav, .top .me { display: none; } .menu { display: block; margin-left: auto; font-weight: 600; }
+  main { padding: 26px 16px 40px; }
+  h1 { font-size: 36px; } .dateline { flex-wrap: wrap; } .dateline .count { margin-left: 0; width: 100%; }
+  .card { grid-template-columns: 1fr; } .margin { border-left: 0; border-top: 1px dashed var(--rule); flex-direction: row; flex-wrap: wrap; padding: 12px 22px; }
+  .cols { grid-template-columns: 1fr; } .figs { grid-template-columns: 1fr 1fr; } .figs div:nth-child(2) { border-right: 0; } .figs div:nth-child(3) { border-top: 1px solid var(--faint); }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="name">General Hospital<span>maintenance record</span></span>
+  <nav><a href="#" aria-current="page">Today</a><a href="#">Requests</a><a href="#">Equipment</a><a href="#">Preventive</a><a href="#">Parts</a><a href="#">Reports</a></nav>
+  <span class="me">H. Faraj, Maintenance Officer</span>
+  <span class="menu">Menu</span>
+</header>
+<main>
+  <div class="dateline"><h1>Today</h1><p>Wednesday, 9 December 2026</p><span class="count">7 entries need your attention</span></div>
+
+  <section>
+    <h2>Requests to review <small>2</small><a href="#">All open requests</a></h2>
+    <a class="card" href="#">
+      <div class="entry"><span class="no">REQUEST 2026-0024</span><h3>Infusion Pump IP-9 <small>EQ-0102, Surgery</small></h3><p>“Pump stops after ten minutes and shows error E4.”</p></div>
+      <div class="margin"><span class="stamp">REPORTED 8 DEC</span><span class="stamp">UNDER REVIEW</span><span class="stamp faint">ASSIGN TECHNICIAN</span></div>
+    </a>
+    <a class="card" href="#">
+      <div class="entry"><span class="no">REQUEST 2026-0025</span><h3>Ventilator V-204 <small>EQ-0046, ICU</small></h3><p>“Screen flickers when the arm is moved.”</p></div>
+      <div class="margin"><span class="stamp">REPORTED 8 DEC</span><span class="stamp faint">START REVIEW</span></div>
+    </a>
+  </section>
+
+  <section>
+    <h2>Overdue preventive work <small>2</small><a href="#">Preventive schedule</a></h2>
+    <a class="card" href="#">
+      <div class="entry"><span class="no">EVERY 180 DAYS · A. SALEM</span><h3>Calibration check <small>ECG EC-33, Cardiology</small></h3><p>Last done 4 June 2026.</p></div>
+      <div class="margin"><span class="stamp red">OVERDUE 8 DAYS</span><span class="stamp">DUE 1 DEC</span></div>
+    </a>
+    <a class="card" href="#">
+      <div class="entry"><span class="no">EVERY 60 DAYS · M. OMAR</span><h3>Leak and alarm test <small>Anesthesia Machine AN-3, Surgery</small></h3><p>Last done 7 October 2026.</p></div>
+      <div class="margin"><span class="stamp red">OVERDUE 3 DAYS</span><span class="stamp">DUE 6 DEC</span></div>
+    </a>
+  </section>
+
+  <section>
+    <h2>Ready to close <small>1</small></h2>
+    <a class="card" href="#">
+      <div class="entry"><span class="no">REQUEST 2026-0021</span><h3>Patient Monitor PM-7 <small>EQ-0051, ICU</small></h3><p>Speaker replaced and all alarm levels tested.</p></div>
+      <div class="margin"><span class="stamp green">REPAIRED 3 DEC</span><span class="stamp faint">CONFIRM AND CLOSE</span></div>
+    </a>
+  </section>
+
+  <div class="cols">
+    <section>
+      <h2>Equipment now</h2>
+      <div class="figs"><div><b>10</b><span>of 13 working</span></div><div><b>2</b><span>out of service</span></div><div><b>2.7 h</b><span>average repair</span></div></div>
+    </section>
+    <section>
+      <h2>Running low</h2>
+      <table class="ledger"><tr><th>PART</th><th style="text-align:right">STOCK</th><th style="text-align:right">REORDER AT</th></tr>
+        <tr><td>Power board X-Ray <small style="color:var(--quiet)">PB-31</small></td><td class="num" style="color:var(--stamp-red)">1</td><td class="num">2</td></tr>
+        <tr><td>ECG lead set <small style="color:var(--quiet)">EL-3</small></td><td class="num">6</td><td class="num">6</td></tr></table>
+    </section>
+  </div>
+  <footer>This system records maintenance information only. It does not replace technical inspection, calibration, repair or safety approval by qualified personnel.</footer>
+</main>
+</body>
+</html>

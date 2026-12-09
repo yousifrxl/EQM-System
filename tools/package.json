@@ -2,6 +2,11 @@
   "private": true,
   "description": "Browser checks and report builder for MEMS. Not needed to run the system.",
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
+    "@fontsource/schibsted-grotesk": "^5.3.1",
+    "@fontsource/source-sans-3": "^5.3.2",
     "docx": "^9.5.1",
     "pdfjs-dist": "4.10.38",
     "puppeteer-core": "^24.0.0"

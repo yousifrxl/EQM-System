@@ -67,6 +67,7 @@ td small { display: block; color: var(--quiet); font-size: 12.5px; }
 .stock { padding: 6px 18px 16px; }
 .meter { display: grid; grid-template-columns: 1fr 120px 52px; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--rule); }
 .meter:first-child { border-top: 0; }
+.meter b { display: block; }
 .meter i { height: 8px; border-radius: 4px; background: var(--page); position: relative; overflow: hidden; }
 .meter i::after { content: ""; position: absolute; inset: 0; width: var(--w); background: var(--amber); border-radius: 4px; }
 .meter i.empty::after { background: var(--red); }
