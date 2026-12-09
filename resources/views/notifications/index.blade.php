@@ -1,9 +1,10 @@
-<x-layout title="Notifications">
+<x-layout intro="Messages about your requests, repairs and checks. Open one to go to it." title="Notifications">
     @if ($notifications->contains(fn ($n) => $n->read_at === null))
         <x-slot:actions>
             <form method="post" action="{{ route('notifications.read-all') }}">@csrf<button type="submit">Mark all as read</button></form>
         </x-slot>
     @endif
+    <section class="list">
     @if ($notifications->isEmpty())
         <p class="none">You have no notifications.</p>
     @else
@@ -21,4 +22,5 @@
         </table></div>
     @endif
     {{ $notifications->links() }}
+    </section>
 </x-layout>

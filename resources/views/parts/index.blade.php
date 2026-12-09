@@ -1,5 +1,6 @@
-<x-layout title="Spare parts">
+<x-layout intro="Spare parts in store. Parts used in a repair are taken off the stock automatically." title="Spare parts">
     <x-slot:actions><a class="button main" href="{{ route('parts.create') }}">Add part</a></x-slot>
+    <section class="list">
     <x-filters>
         <x-field label="Name or number" name="q" type="search" :value="request('q')" />
         <x-field label="Stock" name="low" type="select" :value="request('low')" :options="[1 => 'Low stock only']" placeholder="All" />
@@ -23,4 +24,5 @@
         </table></div>
     @endif
     {{ $parts->links() }}
+    </section>
 </x-layout>

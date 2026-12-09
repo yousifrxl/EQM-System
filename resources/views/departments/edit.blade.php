@@ -1,4 +1,4 @@
-<x-layout :title="'Edit '.$department->name">
+<x-layout intro="Change the name or location of this department." :title="'Edit '.$department->name">
     <section>
         <form method="post" action="{{ route('departments.update', $department) }}">
             @csrf @method('put')

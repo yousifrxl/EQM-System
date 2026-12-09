@@ -1,4 +1,4 @@
-<x-layout title="Change my password">
+<x-layout intro="Choose a new password for your account." title="Change my password">
     <section>
         <form method="post" action="{{ route('password.update') }}">
             @csrf @method('put')

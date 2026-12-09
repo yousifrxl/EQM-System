@@ -1,5 +1,6 @@
 @php($pulse = app(App\Services\MaintenancePulse::class)->for($tasks->pluck('request.equipment_id')))
-<x-layout title="Repairs">
+<x-layout intro="Repairs assigned to you. Open one to record what you found and what you did." title="Repairs">
+    <section class="list">
     <nav class="tabs" aria-label="Repairs">
         <a href="{{ route('tasks.index') }}" @unless ($finished) aria-current="page" @endunless>Open</a>
         <a href="{{ route('tasks.index', ['show' => 'finished']) }}" @if ($finished) aria-current="page" @endif>Finished</a>
@@ -26,4 +27,5 @@
         <x-pulse-key />
     @endif
     {{ $tasks->links() }}
+    </section>
 </x-layout>

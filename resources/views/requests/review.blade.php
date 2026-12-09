@@ -6,10 +6,11 @@
     $device = $request->equipment;
     $pulse = app(App\Services\MaintenancePulse::class)->for([$device->id])[$device->id] ?? [];
 @endphp
-<x-layout :title="($isNew ? 'Review: ' : 'Reassign: ').$device->title()" :subtitle="$request->request_no">
+<x-layout intro="Decide how urgent this fault is and who repairs it, or send it back to the reporter." :title="($isNew ? 'Review: ' : 'Reassign: ').$device->title()" :subtitle="$request->request_no">
     <x-slot:state><x-status :of="$request->status" /></x-slot>
     <div class="split">
-        <aside aria-label="Details">
+        <aside aria-labelledby="details-heading">
+            <h2 id="details-heading">Details</h2>
             <dl>
                 <x-fact label="Importance">{{ $device->importance->label() }}</x-fact>
                 <x-fact label="Can the device be used?">{{ $request->downtime_start ? 'No' : 'Yes' }}</x-fact>

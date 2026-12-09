@@ -5,13 +5,14 @@
 @props(['of' => null, 'label' => null, 'mark' => null, 'tone' => null])
 @php
     [$usualMark, $usualTone] = match ($of?->name) {
-        'Submitted', 'Scheduled' => [0, 'quiet'],
+        'Submitted' => [0, 'blue'],
+        'Scheduled' => [0, 'blue'],
         'UnderReview' => [.25, 'blue'],
         'Assigned' => [.5, 'blue'],
         'InProgress' => [.75, 'blue'],
         'Upcoming', 'UnderMaintenance' => [.5, 'amber'],
-        'Complete', 'Operational' => [1, 'green'],
-        'Closed', 'Done' => ['tick', 'quiet'],
+        'Complete', 'Operational', 'Done' => ['tick', 'green'],
+        'Closed' => ['tick', 'quiet'],
         'OutOfService' => ['cross', 'red'],
         'Overdue' => ['alert', 'red'],
         default => ['dash', 'quiet'],

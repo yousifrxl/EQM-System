@@ -1,4 +1,5 @@
-<x-layout title="Audit log">
+<x-layout intro="Every change made in the system: who did what, and when. Entries cannot be changed." title="Audit log">
+    <section class="list">
     <x-filters>
         <x-field label="User" name="actor" type="select" :value="request('actor')" :options="$actors" placeholder="All" />
         <x-field label="Action" name="action" type="select" :value="request('action')" :options="$actions" placeholder="All" />
@@ -30,4 +31,5 @@
         </table></div>
     @endif
     {{ $logs->links() }}
+    </section>
 </x-layout>

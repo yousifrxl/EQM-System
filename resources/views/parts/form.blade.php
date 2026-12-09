@@ -1,4 +1,4 @@
-<x-layout :title="$part->exists ? $part->name : 'Add part'" :subtitle="$part->exists ? $part->part_number : null">
+<x-layout :intro="$part->exists ? 'Change the stock or the details of this part.' : 'Add a spare part to the store.'" :title="$part->exists ? $part->name : 'Add part'" :subtitle="$part->exists ? $part->part_number : null">
     @if ($part->exists)
         <section id="stock">
             <h2>Stock <span class="count">{{ $part->quantity_in_stock }} now</span></h2>

@@ -1,4 +1,4 @@
-<x-layout :title="$user->exists ? $user->full_name : 'New user'" :subtitle="$user->exists ? $user->role->label().($user->is_active ? '' : ', deactivated') : null">
+<x-layout intro="Change this person's details, password or access." :title="$user->exists ? $user->full_name : 'New user'" :subtitle="$user->exists ? $user->role->label().($user->is_active ? '' : ', deactivated') : null">
     <section>
         @if ($user->exists)<h2>Details</h2>@endif
         <form method="post" action="{{ $user->exists ? route('users.update', $user) : route('users.store') }}">

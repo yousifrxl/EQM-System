@@ -1,9 +1,10 @@
 @php($isStaff = auth()->user()->hasRole(App\Enums\Role::DepartmentStaff))
 @php($pulse = app(App\Services\MaintenancePulse::class)->for($requests->pluck('equipment_id')))
-<x-layout title="Requests" :subtitle="$isStaff ? auth()->user()->department?->name : null">
+<x-layout :intro="$isStaff ? 'Faults reported in your department and where each repair stands.' : 'Every reported fault. Open one to review it, assign a technician or follow the repair.'" title="Requests" :subtitle="$isStaff ? auth()->user()->department?->name : null">
     @if ($isStaff)
         <x-slot:actions><a class="button main" href="{{ route('requests.create') }}">Report a fault</a></x-slot>
     @endif
+    <section class="list">
     <x-filters>
         <x-field label="Number or device" name="q" type="search" :value="request('q')" />
         <x-field label="Status" name="status" type="select" :value="request('status')" :options="['open' => 'Not repaired yet'] + App\Enums\RequestStatus::options()" placeholder="All" />
@@ -35,4 +36,5 @@
         <x-pulse-key />
     @endif
     {{ $requests->links() }}
+    </section>
 </x-layout>

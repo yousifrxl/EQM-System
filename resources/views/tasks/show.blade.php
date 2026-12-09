@@ -5,14 +5,15 @@
     $late = $isCurrent && $task->status !== TaskStatus::Complete && $task->target_completion_date?->lt(today());
     $pulse = app(App\Services\MaintenancePulse::class)->for([$device->id])[$device->id] ?? [];
 @endphp
-<x-layout :title="$device->title()" :subtitle="$request->request_no">
+<x-layout intro="Record your diagnosis, the work done, the test result and any spare parts used." :title="$device->title()" :subtitle="$request->request_no">
     <x-slot:state>@if ($isCurrent)<x-status :of="$task->status" />@endif</x-slot>
     @unless ($isCurrent)
         <p class="message">This repair was given to another technician. You can read it but not change it.</p>
     @endunless
 
     <div class="split">
-        <aside aria-label="Details">
+        <aside aria-labelledby="details-heading">
+            <h2 id="details-heading">Details</h2>
             <dl>
                 <x-fact label="Priority"><x-priority :request="$request" /></x-fact>
                 <x-fact label="Finish by">@if ($task->target_completion_date)<span @class(['urgent' => $late])>{{ $task->target_completion_date->format('j M Y') }}{{ $late ? ', late' : '' }}</span>@endif</x-fact>

@@ -1,3 +1,12 @@
-{{-- Only what needs attention stands out: Critical on an open request is red and bold (NFR-09: the word is always there). --}}
+{{-- Priority as a coloured badge with its word: Critical red, High yellow, Medium blue, Low green (NFR-09). --}}
 @props(['request'])
-@if (! $request->priority)<span class="quiet">Not set</span>@elseif ($request->priority === App\Enums\Level::Critical && $request->status->isOpen())<b class="urgent">Critical</b>@else{{ $request->priority->label() }}@endif
+@if (! $request->priority)<span class="quiet">Not set</span>
+@else
+    @php([$mark, $tone] = match ($request->priority) {
+        App\Enums\Level::Critical => ['alert', 'red'],
+        App\Enums\Level::High => [.75, 'amber'],
+        App\Enums\Level::Medium => [.5, 'blue'],
+        App\Enums\Level::Low => [.25, 'green'],
+    })
+    <x-status :label="$request->priority->label()" :mark="$mark" :tone="$tone" />
+@endif

@@ -1,9 +1,10 @@
 @php($isOfficer = auth()->user()->hasRole(App\Enums\Role::MaintenanceOfficer))
 @php($pulse = app(App\Services\MaintenancePulse::class)->for($equipment->pluck('id')))
-<x-layout title="Equipment">
+<x-layout intro="All registered medical devices, where they are and what condition they are in." title="Equipment">
     @if ($isOfficer)
         <x-slot:actions><a class="button main" href="{{ route('equipment.create') }}">Add equipment</a></x-slot>
     @endif
+    <section class="list">
     <x-filters>
         <x-field label="Name, code or serial number" name="q" type="search" :value="request('q')" />
         <x-field label="Department" name="department" type="select" :value="request('department')" :options="$departments" placeholder="All" />
@@ -30,4 +31,5 @@
         <x-pulse-key />
     @endif
     {{ $equipment->links() }}
+    </section>
 </x-layout>

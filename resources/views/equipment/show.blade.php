@@ -1,6 +1,6 @@
 @php($isOfficer = auth()->user()->hasRole(App\Enums\Role::MaintenanceOfficer))
 @php($pulse = app(App\Services\MaintenancePulse::class)->for([$equipment->id])[$equipment->id] ?? [])
-<x-layout :title="$equipment->title()" :subtitle="$equipment->asset_code">
+<x-layout intro="This device's details, its planned maintenance and every repair made to it." :title="$equipment->title()" :subtitle="$equipment->asset_code">
     <x-slot:state><x-status :of="$equipment->status" /></x-slot>
     @if ($isOfficer)
         <x-slot:actions>
@@ -22,7 +22,8 @@
     </section>
 
     <div class="split">
-        <aside aria-label="Details">
+        <aside aria-labelledby="details-heading">
+            <h2 id="details-heading">Details</h2>
             @if ($equipment->photo_path)<p class="photos mb-3 mt-0"><img class="device-photo" src="{{ route('equipment.photo', $equipment) }}" alt="Photo of {{ $equipment->title() }}"></p>@endif
             <dl>
                 <x-fact label="Where">{{ collect([$equipment->department->name, $equipment->location])->filter()->implode(', ') }}</x-fact>
