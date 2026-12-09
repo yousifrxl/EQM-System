@@ -2,6 +2,7 @@
     @if ($equipment === [])
         <p>Your department has no registered equipment. Contact the maintenance officer.</p>
     @else
+        <p class="brief">Tell the maintenance team what is wrong. You get a request number straight away and can follow every step.</p>
         <form method="post" action="{{ route('requests.store') }}" enctype="multipart/form-data">
             @csrf
             <x-field label="Device" name="equipment_id" type="select" :options="$equipment" placeholder="Choose the faulty device" required data-already-reported="{{ $alreadyReported->toJson() }}" />

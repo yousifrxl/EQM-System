@@ -4,6 +4,7 @@
     $isNew = $request->status === RequestStatus::UnderReview;
     $task = $request->currentTask;
     $device = $request->equipment;
+    $pulse = app(App\Services\MaintenancePulse::class)->for([$device->id])[$device->id] ?? [];
 @endphp
 <x-layout :title="($isNew ? 'Review: ' : 'Reassign: ').$device->title()" :subtitle="$request->request_no">
     <x-slot:state><x-status :of="$request->status" /></x-slot>
@@ -17,6 +18,7 @@
                 <x-fact label="Device"><a href="{{ route('equipment.show', $device) }}">{{ $device->asset_code }}</a></x-fact>
                 <x-fact label="Reported">{{ $request->reporter->full_name }}, {{ $request->reported_at->format('j M, H:i') }}</x-fact>
             </dl>
+            <div class="aside-pulse"><p class="quiet">This device, last 6 months</p><x-pulse :events="$pulse" /><x-pulse-key /></div>
         </aside>
         <div>
             <section>

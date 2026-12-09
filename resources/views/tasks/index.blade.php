@@ -1,3 +1,4 @@
+@php($pulse = app(App\Services\MaintenancePulse::class)->for($tasks->pluck('request.equipment_id')))
 <x-layout title="Repairs">
     <nav class="tabs" aria-label="Repairs">
         <a href="{{ route('tasks.index') }}" @unless ($finished) aria-current="page" @endunless>Open</a>
@@ -13,7 +14,7 @@
                 @php($device = $task->request->equipment)
                 @php($late = ! $finished && $task->target_completion_date?->lt(today()))
                 <tr>
-                    <td><x-cell :title="$device->title()" :href="route('tasks.show', $task)" :sub="[$task->request->request_no, $device->department->name, $device->location]" /></td>
+                    <td><x-cell :title="$device->title()" :href="route('tasks.show', $task)" :sub="[$task->request->request_no, $device->department->name, $device->location]" :pulse="$pulse[$device->id] ?? []" /></td>
                     <td class="long">{{ Str::limit($task->request->description, 120) }}</td>
                     <td><x-priority :request="$task->request" /></td>
                     <td><x-status :of="$task->status" /></td>
@@ -22,6 +23,7 @@
             @endforeach
             </tbody>
         </table></div>
+        <x-pulse-key />
     @endif
     {{ $tasks->links() }}
 </x-layout>

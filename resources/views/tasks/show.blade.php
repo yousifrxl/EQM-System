@@ -3,6 +3,7 @@
     $request = $task->request;
     $device = $request->equipment;
     $late = $isCurrent && $task->status !== TaskStatus::Complete && $task->target_completion_date?->lt(today());
+    $pulse = app(App\Services\MaintenancePulse::class)->for([$device->id])[$device->id] ?? [];
 @endphp
 <x-layout :title="$device->title()" :subtitle="$request->request_no">
     <x-slot:state>@if ($isCurrent)<x-status :of="$task->status" />@endif</x-slot>
@@ -21,6 +22,7 @@
                 <x-fact label="Reported">{{ $request->reporter->full_name }}, {{ $request->reported_at->format('j M, H:i') }}</x-fact>
                 <x-fact label="Assigned">{{ $task->assigner->full_name }}, {{ $task->assigned_at->format('j M, H:i') }}</x-fact>
             </dl>
+            <div class="aside-pulse"><p class="quiet">This device, last 6 months</p><x-pulse :events="$pulse" /><x-pulse-key /></div>
         </aside>
         <div>
             <section>
