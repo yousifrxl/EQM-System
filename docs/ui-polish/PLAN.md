@@ -73,7 +73,7 @@ section 5 that the step names, commit, and update PROGRESS.md.
   directions A, B and C as three static sample pages (`docs/ui-polish/samples/`), each at
   desktop and phone width. *Done when:* you pick one (or ask for changes) and DESIGN.md is
   written.
-- [ ] **2. Foundations** — colour tokens (light theme), type scale with one display face and
+- [x] **2. Foundations** — colour tokens (light theme), type scale with one display face and
   one text face stored in the project, spacing scale, radius, shadows, motion timing, focus
   ring. All as CSS variables at the top of `app.css`. *Done when:* tokens in place, contrast
   of every text/background pair checked against WCAG AA.

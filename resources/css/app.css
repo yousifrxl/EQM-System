@@ -1,43 +1,48 @@
 @import 'bootstrap/dist/css/bootstrap.min.css';
-@import '@fontsource/ibm-plex-sans/400.css';
-@import '@fontsource/ibm-plex-sans/500.css';
-@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/schibsted-grotesk/400.css';
+@import '@fontsource/schibsted-grotesk/500.css';
+@import '@fontsource/schibsted-grotesk/700.css';
 
-/* MEMS. Bootstrap supplies the reset and the sliding menu; everything visible is set here. */
+/* MEMS, "Clinical calm" (docs/ui-polish/DESIGN.md). Bootstrap supplies the reset and the
+   sliding menu; everything visible is set here. */
 :root {
-    --ink: #1a232e;
-    --quiet: #566171;
-    --blue: #1f5fbf;
-    --blue-dark: #194e9e;
-    --blue-soft: #edf3fc;
-    --red: #b3261e;
-    --red-soft: #fdf1f0;
-    --green: #1b7446;
-    --amber: #8f5a00;
-    --side: #f6f7f9;
-    --hover: #f7f9fb;
-    --rule: #e6e9ed;
-    --edge: #8a94a1;        /* borders of fields: 3:1 on white */
-    --round: 6px;
-    --float: 0 1px 2px rgb(20 32 46 / 8%), 0 10px 32px rgb(20 32 46 / 16%);
+    --paper: #f7f5f0;       /* page */
+    --white: #fff;
+    --side: #efece4;        /* side menu */
+    --ink: #172033;
+    --quiet: #5d6573;       /* 5.4:1 on paper */
+    --rule: #e4e0d7;
+    --edge: #8c8a83;        /* field borders: 3:1 on white */
+    --blue: #2f4bb3;
+    --blue-dark: #253c91;
+    --blue-soft: #e9ecf8;
+    --clay: #b3432b;        /* attention only, always with a word */
+    --clay-soft: #f8e9e4;
+    --green: #2d6a4f;
+    --amber: #8a5a00;
+    --hover: #fff;
+    --round: 8px;
+    --float: 0 1px 2px rgb(23 32 51 / 8%), 0 12px 32px rgb(23 32 51 / 14%);
     --quick: 150ms ease-out;
-    --bs-body-font-family: "IBM Plex Sans", "Segoe UI", Tahoma, Arial, sans-serif;
-    --bs-body-font-size: 14px;
-    --bs-body-line-height: 1.45;
+    --bs-body-font-family: "Schibsted Grotesk", "Segoe UI", Tahoma, Arial, sans-serif;
+    --bs-body-font-size: 15px;
+    --bs-body-line-height: 1.5;
     --bs-body-color: var(--ink);
+    --bs-body-bg: var(--paper);
 }
+body { background: var(--paper); font-feature-settings: "ss01" 0; }
 a { color: var(--blue); text-decoration: none; }
 a:hover { color: var(--blue-dark); text-decoration: underline; text-underline-offset: 3px; }
-h1 { font-size: 22px; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; margin: 0; text-wrap: balance; }
-h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; }
-h3 { font-size: 14px; font-weight: 600; margin: 24px 0 8px; }
+h1 { font-size: 32px; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--quiet); margin: 0 0 4px; padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
+h3 { font-size: 15px; font-weight: 700; margin: 24px 0 8px; }
 p { margin: 0 0 8px; }
-b, strong { font-weight: 600; }
+b, strong { font-weight: 700; }
 small { font-size: 13px; }
 .quiet, .none { color: var(--quiet); }
-.urgent { color: var(--red); font-weight: 600; }
+.urgent { color: var(--clay); font-weight: 700; }
 .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 3px; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
 [hidden] { display: none !important; }
 .skip { position: absolute; z-index: 2000; background: #fff; padding: 10px 16px; }
 
@@ -66,7 +71,7 @@ small { font-size: 13px; }
 .search input:focus { background: #fff !important; border-color: var(--blue) !important; }
 .icon-button, .icon-button:hover { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 36px; height: 36px; padding: 0 8px; border: 0; border-radius: var(--round); background: none; color: #3b4655; text-decoration: none; }
 .icon-button:hover { background: #eaedf1; }
-.icon-button b { min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--red); color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+.icon-button b { min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--clay); color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
 .menu-button { display: none; margin-left: -8px; }
 
 main { max-width: 1240px; padding: 26px 32px 32px; }
@@ -83,7 +88,7 @@ section { margin-bottom: 36px; }
 
 /* Messages. Success floats and fades away, errors stay where they are. */
 .message { padding: 10px 14px; margin-bottom: 18px; border-radius: var(--round); background: var(--side); border: 1px solid var(--rule); }
-.message.error { background: var(--red-soft); border-color: #efc5c2; color: #7d1a14; }
+.message.error { background: var(--clay-soft); border-color: #efc5c2; color: #7d1a14; }
 .toast-note { position: fixed; z-index: 1090; top: 16px; right: 16px; display: flex; align-items: flex-start; gap: 10px; max-width: min(400px, calc(100vw - 32px)); margin: 0; padding: 12px 14px; border-radius: 8px; background: #fff; border: 1px solid var(--rule); box-shadow: var(--float); animation: arrive 200ms ease-out; transition: opacity 250ms; }
 .toast-note .icon { color: var(--green); margin-top: 1px; }
 .toast-note.leaving { opacity: 0; }
@@ -125,7 +130,7 @@ h2 .count { margin-left: 4px; font-weight: 400; color: var(--quiet); }
 .tone-blue svg { color: var(--blue); }
 .tone-green svg { color: var(--green); }
 .tone-amber svg { color: #b87400; }
-.tone-red { color: var(--red); font-weight: 600; }
+.tone-red { color: var(--clay); font-weight: 600; }
 
 /* Fields and buttons */
 input:not([type=checkbox], [type=file], [type=hidden]), select, textarea {
@@ -135,7 +140,7 @@ input:not([type=checkbox], [type=file], [type=hidden]), select, textarea {
 select { padding-right: 32px; appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23566171' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center / 16px; text-overflow: ellipsis; }
 textarea { display: block; width: 100%; height: auto; padding: 8px 10px; line-height: 1.5; }
 :is(input:not([type=checkbox], [type=file]), select, textarea):hover { border-color: #5f6a78; }
-:is(input:not([type=checkbox], [type=file]), select, textarea):focus { outline: 0; border-color: var(--blue); box-shadow: 0 0 0 3px rgb(31 95 191 / 18%); }
+:is(input:not([type=checkbox], [type=file]), select, textarea):focus { outline: 0; border-color: var(--blue); box-shadow: 0 0 0 3px rgb(47 75 179 / 18%); }
 input[type=checkbox] { width: 17px; height: 17px; margin: 0; accent-color: var(--blue); }
 input[type=file] { max-width: 100%; color: var(--quiet); }
 input[type=file]::file-selector-button { height: 34px; margin: 0 12px 0 0; padding: 0 14px; border: 1px solid #c3cad2; border-radius: var(--round); background: #fff; color: var(--ink); font-weight: 500; }
@@ -165,10 +170,10 @@ button.main:hover, .button.main:hover { background: var(--blue-dark); border-col
 .line.tick > div { display: contents; }
 .line.tick > div > small { grid-column: 2; margin-top: 1px; }
 .star { color: var(--quiet); font-weight: 400; }
-.problem { margin: 5px 0 0; color: var(--red); }
+.problem { margin: 5px 0 0; color: var(--clay); }
 .problem:empty { display: none; }
-[aria-invalid] { border-color: var(--red) !important; }
-[aria-invalid]:focus { box-shadow: 0 0 0 3px rgb(179 38 30 / 16%) !important; }
+[aria-invalid] { border-color: var(--clay) !important; }
+[aria-invalid]:focus { box-shadow: 0 0 0 3px rgb(179 67 43 / 16%) !important; }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .beside { max-width: 680px; }
 .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 12px; margin-bottom: 22px; }
