@@ -93,7 +93,7 @@ section 5 that the step names, commit, and update PROGRESS.md.
 - [x] **9. Details pass** — hover, pressed and busy states, transitions (switched off for
   reduced motion), consistent spacing, long names and empty data, Arabic text in fields.
 - [x] **10. Full verification** — all checks in section 5. Fix everything found.
-- [ ] **11. Hand over — STOP for your approval.** Before and after screenshots side by side;
+- [x] **11. Hand over — STOP for your approval.** Before and after screenshots side by side;
   update README design section; regenerate the report screenshots (Appendix A) and the
   Word report with tools/report. Merge to `main` only when you say so.
 
