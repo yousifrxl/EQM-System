@@ -124,7 +124,7 @@ td form { display: inline; }
 tr.past td, tr.past .cell span { color: var(--quiet); font-weight: 400; }
 .fixed { white-space: nowrap; }
 .long { min-width: 200px; overflow-wrap: anywhere; }
-.number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.number { text-align: right; white-space: nowrap; }
 tfoot td { font-weight: 600; border-bottom: 0; }
 .pager { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; color: var(--quiet); }
 .pager span { margin-right: auto; }
@@ -149,6 +149,10 @@ h2 a { margin-left: auto; font-size: 13.5px; font-weight: 500; letter-spacing: 0
 .pulse-key i { position: static; margin: 0; flex: none; }
 tr.past .pulse { opacity: .6; }
 .aside-pulse { padding-bottom: 14px; }
+.device-pulse .pulse { max-width: none; height: 24px; margin-top: 18px; }
+.device-pulse .pulse::before { top: 11px; background: #bdb7aa; }
+.device-pulse .pulse i { top: 6px; width: 12px; height: 12px; margin-left: -6px; }
+.pulse-scale { display: flex; justify-content: space-between; margin-top: 4px; font-size: 12.5px; color: var(--quiet); }
 .aside-pulse p { margin: 0; font-size: 13px; }
 .aside-pulse .pulse-key { flex-direction: column; gap: 4px; }
 
@@ -253,7 +257,7 @@ aside dt { font-size: 13px; }
 .side-by-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 0 56px; }
 dl.figs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 24px; margin: 18px 0 0; }
 dl.figs > div { display: flex; flex-direction: column; padding: 0 0 0 14px; border-left: 2px solid var(--rule); }
-dl.figs dd { order: -1; margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+dl.figs dd { order: -1; margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
 dl.figs dd a { color: var(--ink); }
 dl.figs dd a:hover { color: var(--blue); text-decoration: none; }
 dl.figs dt { font-size: 13.5px; }
@@ -262,7 +266,7 @@ dl.figs dt { font-size: 13.5px; }
 .columns i { display: block; width: 100%; max-width: 36px; border-radius: 4px 4px 0 0; background: var(--ink); transition: background var(--quick); }
 .columns li:last-child i { background: var(--blue); }
 .columns li:hover i { background: var(--blue-dark); }
-.columns b { margin-bottom: 4px; font-weight: 500; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.columns b { margin-bottom: 4px; font-weight: 500; font-size: 13.5px; }
 .columns span { position: absolute; bottom: -26px; font-size: 12.5px; color: var(--quiet); }
 .columns + * { margin-top: 34px; }
 section:has(> .columns) { padding-bottom: 26px; }

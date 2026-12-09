@@ -86,7 +86,7 @@ section 5 that the step names, commit, and update PROGRESS.md.
 - [x] **5. Pages, batch A — STOP for your check.** Start page (Today), Overview, request
   list, request page. *Done when:* you approve the look on real data.
 - [x] **6. Pages, batch B** — report a fault, review and assign, repair page, repairs list.
-- [ ] **7. Pages, batch C** — equipment list, device record, device form, preventive list,
+- [x] **7. Pages, batch C** — equipment list, device record, device form, preventive list,
   schedule page and form, spare parts list and form.
 - [ ] **8. Pages, batch D** — reports and the print page, users, departments, audit log,
   notifications, change password.

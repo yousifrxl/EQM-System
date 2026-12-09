@@ -1,4 +1,5 @@
 @php($isOfficer = auth()->user()->hasRole(App\Enums\Role::MaintenanceOfficer))
+@php($pulse = app(App\Services\MaintenancePulse::class)->for($equipment->pluck('id')))
 <x-layout title="Equipment">
     @if ($isOfficer)
         <x-slot:actions><a class="button main" href="{{ route('equipment.create') }}">Add equipment</a></x-slot>
@@ -17,7 +18,7 @@
             <tbody>
             @foreach ($equipment as $item)
                 <tr @class(['past' => $item->status === App\Enums\EquipmentStatus::Retired])>
-                    <td><x-cell :title="$item->title()" :href="route('equipment.show', $item)" :sub="[$item->asset_code]" /></td>
+                    <td><x-cell :title="$item->title()" :href="route('equipment.show', $item)" :sub="[$item->asset_code]" :pulse="$pulse[$item->id] ?? []" /></td>
                     <td>{{ collect([$item->department->name, $item->location])->filter()->implode(', ') }}</td>
                     <td class="fixed">{{ $item->serial_number }}</td>
                     <td>{{ $item->importance->label() }}</td>
@@ -26,6 +27,7 @@
             @endforeach
             </tbody>
         </table></div>
+        <x-pulse-key />
     @endif
     {{ $equipment->links() }}
 </x-layout>

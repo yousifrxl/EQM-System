@@ -1,4 +1,5 @@
 @php($isOfficer = auth()->user()->hasRole(App\Enums\Role::MaintenanceOfficer))
+@php($pulse = app(App\Services\MaintenancePulse::class)->for([$equipment->id])[$equipment->id] ?? [])
 <x-layout :title="$equipment->title()" :subtitle="$equipment->asset_code">
     <x-slot:state><x-status :of="$equipment->status" /></x-slot>
     @if ($isOfficer)
@@ -12,6 +13,13 @@
             @endif
         </x-slot>
     @endif
+
+    <section class="device-pulse">
+        <h2>Last 6 months</h2>
+        <x-pulse :events="$pulse" />
+        <div class="pulse-scale" aria-hidden="true"><span>{{ today()->subDays(App\Services\MaintenancePulse::DAYS)->format('j M') }}</span><span>Today</span></div>
+        <x-pulse-key />
+    </section>
 
     <div class="split">
         <aside aria-label="Details">

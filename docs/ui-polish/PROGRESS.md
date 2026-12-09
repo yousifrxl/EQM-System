@@ -1,6 +1,6 @@
 # UI polish: progress log
 
-**Next step:** 7. Pages batch C: equipment list and device record (6-month line), device form, preventive pages, spare parts pages.
+**Next step:** 8. Pages batch D: reports and print page, users, departments, audit log, notifications, change password.
 
 **Branch:** `polished-ui`. The approved fallback design is on `main`.
 
@@ -20,3 +20,4 @@ and add a row below with the commit.
 | 2026-12-09 | 5 (part) | Today and Overview rebuilt like sample A: date line, summary sentence with linked counts, work lists with 6-month lines and key, figures, faults per month, most faults. | step 5 part commit |
 | 2026-12-09 | 5 | Request list and request page show the 6-month line; dates no longer space out commas. 85 tests pass; 150 page views at 3 widths, 5 roles: no errors, no sideways scroll, contrast AA. | step 5 commit |
 | 2026-12-09 | 6 | You approved batch A. Review and repair pages show the device's 6-month line in the right column; repairs list shows it per row; fault form has a one-line introduction. | step 6 commit |
+| 2026-12-09 | 7 | Equipment list shows the 6-month line per device; device record opens with a full-width 6-month line with dates. Tabular figures removed everywhere (this font spaces out full stops and commas with them). | step 7 commit |
