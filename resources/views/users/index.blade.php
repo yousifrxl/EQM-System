@@ -1,5 +1,6 @@
-<x-layout title="Users">
+<x-layout intro="Who can sign in, and what each person is allowed to do." title="Users">
     <x-slot:actions><a class="button main" href="{{ route('users.create') }}">New user</a></x-slot>
+    <section class="list">
     <x-filters>
         <x-field label="Name or email" name="q" type="search" :value="request('q')" />
         <x-field label="Role" name="role" type="select" :value="request('role')" :options="App\Enums\Role::options()" placeholder="All" />
@@ -22,4 +23,5 @@
         </table></div>
     @endif
     {{ $users->links() }}
+    </section>
 </x-layout>

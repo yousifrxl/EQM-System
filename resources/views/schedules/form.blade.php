@@ -1,4 +1,4 @@
-<x-layout :title="$schedule->exists ? 'Edit schedule' : 'New schedule'" :subtitle="$schedule->exists ? $schedule->equipment->title().', '.$schedule->equipment->asset_code : null">
+<x-layout intro="Plan a check that repeats for one device. Fields marked * are required." :title="$schedule->exists ? 'Edit schedule' : 'New schedule'" :subtitle="$schedule->exists ? $schedule->equipment->title().', '.$schedule->equipment->asset_code : null">
     <form method="post" action="{{ $schedule->exists ? route('schedules.update', $schedule) : route('schedules.store') }}">
         @csrf
         @if ($schedule->exists) @method('put') @endif

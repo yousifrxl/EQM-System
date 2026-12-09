@@ -1,8 +1,9 @@
 @php($isOfficer = auth()->user()->hasRole(App\Enums\Role::MaintenanceOfficer))
-<x-layout title="Preventive maintenance">
+<x-layout intro="Planned checks that keep devices safe, and when each one is due." title="Preventive maintenance">
     @if ($isOfficer)
         <x-slot:actions><a class="button main" href="{{ route('schedules.create') }}">New schedule</a></x-slot>
     @endif
+    <section class="list">
     <x-filters>
         <x-field label="Status" name="status" type="select" :value="request('status')" :options="App\Enums\ScheduleStatus::options()" placeholder="All running" />
         <x-field label="Due" name="due" type="select" :value="request('due')" :options="['month' => 'This month']" placeholder="Any time" />
@@ -26,4 +27,5 @@
         </table></div>
     @endif
     {{ $schedules->links() }}
+    </section>
 </x-layout>

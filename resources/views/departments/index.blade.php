@@ -1,4 +1,4 @@
-<x-layout title="Departments">
+<x-layout intro="Hospital departments. Every device and member of staff belongs to one." title="Departments">
     <section>
         @if ($departments->isEmpty())
             <p class="none">No departments yet.</p>

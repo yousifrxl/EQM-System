@@ -6,7 +6,7 @@
     $task = $request->currentTask;
     $pulse = app(App\Services\MaintenancePulse::class)->for([$device->id])[$device->id] ?? [];
 @endphp
-<x-layout :title="$device->title()" :subtitle="$request->request_no">
+<x-layout intro="Everything about this fault: how far it has got, the repair, and who did what and when." :title="$device->title()" :subtitle="$request->request_no">
     <x-slot:state><x-request-status :request="$request" /></x-slot>
     <x-slot:actions>
         @if ($viewer->hasRole(Role::MaintenanceOfficer))

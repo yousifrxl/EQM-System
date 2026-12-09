@@ -46,7 +46,7 @@ doing, the details — and uses your palette with clear status colours.
 ## Steps (commit after each; tick here and log in PROGRESS.md)
 
 - [x] 1. Palette, dark side menu, buttons, status badges
-- [ ] 2. Cards, page purpose sentences, section descriptions, list cards
+- [x] 2. Cards, page purpose sentences, section descriptions, list cards
 - [ ] 3. Today and Overview summary cards; record pages; forms
 - [ ] 4. Checks: tests, every page in Edge and Chrome at 3 widths, contrast
 - [ ] 5. Screenshots; STOP for your check; merge to main only when you approve

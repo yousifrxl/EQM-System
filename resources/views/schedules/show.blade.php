@@ -1,4 +1,4 @@
-<x-layout :title="$schedule->title" :subtitle="$schedule->equipment->title()">
+<x-layout intro="When this check is due, who does it, and when it was done before." :title="$schedule->title" :subtitle="$schedule->equipment->title()">
     <x-slot:state><x-status :of="$schedule->currentStatus()" /></x-slot>
     @if ($schedule->is_active && auth()->user()->hasRole(App\Enums\Role::MaintenanceOfficer))
         <x-slot:actions>

@@ -1,4 +1,4 @@
-<x-layout :title="$equipment->exists ? 'Edit '.$equipment->title() : 'Add equipment'" :subtitle="$equipment->exists ? $equipment->asset_code : null">
+<x-layout intro="Register a device or update its details. Fields marked * are required." :title="$equipment->exists ? 'Edit '.$equipment->title() : 'Add equipment'" :subtitle="$equipment->exists ? $equipment->asset_code : null">
     <form method="post" enctype="multipart/form-data" action="{{ $equipment->exists ? route('equipment.update', $equipment) : route('equipment.store') }}">
         @csrf
         @if ($equipment->exists) @method('put') @endif

@@ -1,5 +1,5 @@
 @php($query = ['type' => $type->value, 'from' => $filter->from->toDateString(), 'to' => $filter->to->toDateString(), 'department' => $filter->departmentId, 'equipment' => $filter->equipmentId])
-<x-layout title="Reports">
+<x-layout intro="Choose a report and a period, then export it as PDF or Excel if you need it." title="Reports">
     <x-slot:actions>
         <a class="button" href="{{ route('reports.print', $query) }}" target="_blank" rel="noopener">Export PDF</a>
         <a class="button" href="{{ route('reports.csv', $query) }}">Export Excel (CSV)</a>

@@ -27,7 +27,7 @@
         ->concat($mostFaults->pluck('equipment.id'));
     $pulse = app(App\Services\MaintenancePulse::class)->for($devices);
 @endphp
-<x-layout :title="$isOfficer ? 'Today' : 'Overview'" :kicker="today()->format('l j F')">
+<x-layout :intro="$isOfficer ? 'What needs your attention today, and how the equipment is doing.' : 'Critical faults, overdue maintenance and the state of the hospital\'s equipment.'" :title="$isOfficer ? 'Today' : 'Overview'" :kicker="today()->format('l j F')">
     {{-- Every phrase is built from fixed words and numbers; e() escapes the words. --}}
     <p class="brief">@if ($phrases->isEmpty()){{ $isOfficer ? 'Nothing is waiting for you today.' : 'No critical faults are open and no preventive checks are overdue.' }}@else{!! $phrases->count() > 1 ? $phrases->slice(0, -1)->implode(', ').' and '.$phrases->last() : $phrases->first() !!}.@endif</p>
 
