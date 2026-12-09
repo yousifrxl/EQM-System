@@ -1,4 +1,4 @@
-@props(['title', 'subtitle' => null])
+@props(['title', 'subtitle' => null, 'kicker' => null])
 @php
     $user = auth()->user();
     $unread = $user->notifications()->unread()->count();
@@ -63,6 +63,7 @@
                 <p class="message error" role="alert">{{ $errors->first('action') ?: 'Not saved. Correct the marked fields and try again.' }}</p>
             @endif
             <div class="heading">
+                @if ($kicker)<p class="kicker">{{ $kicker }}</p>@endif
                 <h1>{{ $title }}</h1>
                 @if ($subtitle)<p>{{ $subtitle }}</p>@endif
                 @isset($state){{ $state }}@endisset

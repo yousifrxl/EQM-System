@@ -1,6 +1,6 @@
 # UI polish: progress log
 
-**Next step:** 4. Components and the 6-month line (MaintenancePulse service, x-pulse component), then step 5 pages.
+**Next step:** 4 (in progress). Done: app/Services/MaintenancePulse.php, components pulse, pulse-key, cell (pulse prop), work, work-requests (pulse prop), layout kicker prop. Still to do in step 4: CSS for .pulse/.pulse-key/.kicker/.end, buttons and fields; then use the pulse in dashboard.blade.php (pass $pulse from MaintenancePulse::for), requests index and request page. Not yet built or tested.
 
 **Branch:** `polished-ui`. The approved fallback design is on `main`.
 
@@ -15,3 +15,4 @@ and add a row below with the commit.
 | 2026-12-09 | 1 | You chose **A, Clinical calm**. Rules written to docs/ui-polish/DESIGN.md. | step 1 commit |
 | 2026-12-09 | 2 | Clinical calm tokens and Schibsted Grotesk in app.css (IBM Plex removed). Section headings now small capitals over an ink rule. | step 2 commit |
 | 2026-12-09 | 3 | Frame: ink mark with a white cross, menu without icons but with counts (open requests, late checks, open repairs), rounded search and bell, wider page margins, new sign-in card. Tabular figures kept to number columns (they spaced out punctuation). | step 3 commit |
+| 2026-12-09 | 4 (part) | Saved mid-step because the computer was shutting down. Pulse service and components written, not yet wired into pages or styled. | WIP commit |

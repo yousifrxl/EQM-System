@@ -1,0 +1,1 @@
+<p class="pulse-key" aria-hidden="true"><span><i class="open"></i>Open fault</span><span><i class="repaired"></i>Repaired fault</span><span><i class="check"></i>Preventive check</span><span>Line: last 6 months</span></p>
