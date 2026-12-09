@@ -20,7 +20,8 @@ async function as(br, who, w, h, scale = 1) {
 }
 
 (async () => {
-    // 1) Chrome check
+    // 1) Chrome check (skip with SHOTS_ONLY=1)
+    if (!process.env.SHOTS_ONLY) {
     const chrome = await p.launch({ executablePath: browsers.chrome, headless: true });
     console.log('Chrome', await chrome.version());
     const found = new Set(); let n = 0;
@@ -40,11 +41,13 @@ async function as(br, who, w, h, scale = 1) {
     }
     console.log(n, 'page views in Chrome;', [...found].join(' | ') || 'no problems');
     await chrome.close();
+    }
 
     // 2) Screenshots
-    fs.mkdirSync('shots', { recursive: true });
+    const OUT = process.env.OUT || 'shots';
+    fs.mkdirSync(OUT, { recursive: true });
     const edge = await p.launch({ executablePath: browsers.edge, headless: true, args: ['--edge-skip-compat-layer-relaunch'] });
-    const shot = async (g, name, full) => g.screenshot({ path: `shots/${name}.png`, fullPage: !!full });
+    const shot = async (g, name, full) => g.screenshot({ path: `${OUT}/${name}.png`, fullPage: !!full });
     const l = await (await edge.createBrowserContext()).newPage();
     await l.setViewport({ width: 1280, height: 720, deviceScaleFactor: 1.5 });
     await l.goto(B + 'login', { waitUntil: 'networkidle0' }); await shot(l, '01-login');
@@ -59,5 +62,5 @@ async function as(br, who, w, h, scale = 1) {
     const m = await as(edge, 'management', 1280, 820, 1.5);
     await m.open('dashboard'); await shot(m, '13-overview');
     await edge.close();
-    console.log(fs.readdirSync('shots').join(' '));
+    console.log(fs.readdirSync(OUT).join(' '));
 })().catch((e) => { console.error('STOPPED', e.message); process.exit(1); });

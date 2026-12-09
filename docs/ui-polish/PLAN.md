@@ -66,7 +66,7 @@ spacing, components, do and don't), so later steps and future sessions apply it 
 Each step lists what changes and when it counts as done. After each step: run the checks in
 section 5 that the step names, commit, and update PROGRESS.md.
 
-- [ ] **0. Prepare** — branch `polished-ui` already exists (created with this plan); tag the
+- [x] **0. Prepare** — branch `polished-ui` already exists (created with this plan); tag the
   starting point `before-polish`; run `npm install` in `tools/`; take baseline screenshots of all pages (tools/report/screens.js) into
   `docs/ui-polish/before/`. *Done when:* branch and tag exist; 13 baseline images saved.
 - [ ] **1. Design direction — STOP for your choice.** Build the officer's start page in
