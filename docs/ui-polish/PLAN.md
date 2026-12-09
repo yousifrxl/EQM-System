@@ -77,7 +77,7 @@ section 5 that the step names, commit, and update PROGRESS.md.
   one text face stored in the project, spacing scale, radius, shadows, motion timing, focus
   ring. All as CSS variables at the top of `app.css`. *Done when:* tokens in place, contrast
   of every text/background pair checked against WCAG AA.
-- [ ] **3. Frame** — side menu, top strip, page header, footer, sign-in and error pages.
+- [x] **3. Frame** — side menu, top strip, page header, footer, sign-in and error pages.
   *Done when:* frame works for all five roles at 1280, 768 and 390 px.
 - [ ] **4. Components** — buttons, fields, select, file upload, checkbox, tables and list
   rows, status and priority marks, tabs, filters, pager, messages, confirm window, empty

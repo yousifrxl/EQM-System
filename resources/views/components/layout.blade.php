@@ -8,6 +8,20 @@
     $current = array_key_exists($page, $menu) ? $page : Str::replace('review', 'requests', Str::before($page, '.')).'.index';
     // The search box opens the main list of each role.
     $search = collect(['requests.index' => 'Search requests', 'equipment.index' => 'Search equipment', 'users.index' => 'Search users'])->intersectByKeys($menu);
+    // Small counts beside the menu items: what is waiting in each list.
+    $counts = match ($user->role) {
+        App\Enums\Role::MaintenanceOfficer => [
+            'requests.index' => ($n = App\Models\MaintenanceRequest::open()->count()) ? "$n open" : null,
+            'schedules.index' => ($n = App\Models\PreventiveSchedule::overdue()->count()) ? "$n late" : null,
+        ],
+        App\Enums\Role::DepartmentStaff => [
+            'requests.index' => ($n = App\Models\MaintenanceRequest::visibleTo($user)->open()->count()) ? "$n open" : null,
+        ],
+        App\Enums\Role::Technician => [
+            'tasks.index' => ($n = $user->openTasks()->count()) ? "$n open" : null,
+        ],
+        default => [],
+    };
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -22,11 +36,11 @@
 <div class="frame">
     <div class="side offcanvas-lg offcanvas-start" id="menu" tabindex="-1" aria-label="Menu">
         <div class="side-inner">
-            <a class="name" href="{{ route('home') }}">{{ config('mems.hospital') }}<span>Equipment maintenance</span></a>
+            <a class="name" href="{{ route('home') }}"><i class="mark" aria-hidden="true"></i><span>{{ config('mems.hospital') }}<small>Equipment maintenance</small></span></a>
             <nav aria-label="Main">
                 <ul>
                     @foreach ($menu as $route => [$label, $icon])
-                        <li><a href="{{ route($route) }}" @if ($route === $current) aria-current="page" @endif><x-icon :name="$icon" />{{ $label }}</a></li>
+                        <li><a href="{{ route($route) }}" @if ($route === $current) aria-current="page" @endif>{{ $label }}@if ($counts[$route] ?? null)<em>{{ $counts[$route] }}</em>@endif</a></li>
                     @endforeach
                 </ul>
             </nav>

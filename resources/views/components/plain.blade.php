@@ -10,7 +10,7 @@
 </head>
 <body class="sign-in">
 <main>
-    <div class="name">{{ config('mems.hospital') }}<span>Equipment maintenance</span></div>
+    <div class="name"><i class="mark" aria-hidden="true"></i><span>{{ config('mems.hospital') }}<small>Equipment maintenance</small></span></div>
     <h1>{{ $title }}</h1>
     {{ $slot }}
 </main>
