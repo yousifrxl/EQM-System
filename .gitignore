@@ -35,3 +35,5 @@ Thumbs.db
 /tools/report/*.docx
 /tools/report/*.pdf
 /tools/report/view.html
+/tools/report/shots-final
+/tools/pages

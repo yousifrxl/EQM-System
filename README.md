@@ -171,7 +171,7 @@ Preventive alerts are checked on the first page opened each day. On a server wit
 
 ## Change the design
 
-The hospital name above the menu is `HOSPITAL_NAME` in `.env`. Colours and sizes are at the top of `resources/css/app.css`, the frame is `resources/views/components/layout.blade.php`, and the menu with its icons is `Role::menu()` in `app/Enums/Role.php`. The font is IBM Plex Sans (SIL Open Font License) and the icons are from Tabler Icons (MIT).
+The design is called *Clinical calm*; its rules are in `docs/ui-polish/DESIGN.md`. The hospital name above the menu is `HOSPITAL_NAME` in `.env`. Colours and sizes are at the top of `resources/css/app.css`, the frame is `resources/views/components/layout.blade.php`, and the menu with its counts is `Role::menu()` in `app/Enums/Role.php` and the layout. The 6-month line under each device comes from `app/Services/MaintenancePulse.php` and `resources/views/components/pulse.blade.php`. The font is Schibsted Grotesk (SIL Open Font License) and the icons are from Tabler Icons (MIT).
 
 Edit `resources/css/app.css` or `resources/js`, then run `npm install` once and `npm run build`. The result in `public/build` is part of the repository, so other computers do not need Node.js.
 

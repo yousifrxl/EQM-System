@@ -1,6 +1,6 @@
 # UI polish: progress log
 
-**Next step:** Replace ONLY the 13 Appendix A screenshots in docs/MEMS_Final_Report.docx with the new UI (keep everything else), regenerate its PDF, then step 11 (before and after, stop for approval).
+**Next step:** 11. STOP: waiting for your approval to merge polished-ui into main. Before: docs/ui-polish/before/. After: tools/report/shots-final/ and Appendix A of docs/MEMS_Final_Report.docx.
 
 **Branch:** `polished-ui`. The approved fallback design is on `main`.
 
@@ -23,3 +23,5 @@ and add a row below with the commit.
 | 2026-12-09 | 7 | Equipment list shows the 6-month line per device; device record opens with a full-width 6-month line with dates. Tabular figures removed everywhere (this font spaces out full stops and commas with them). | step 7 commit |
 | 2026-12-09 | 8, 9 | Reports, users, departments, audit log, notifications and password pages checked in the new style; no layout changes needed. Details pass covered by the earlier steps (focus, busy, reduced motion already in place). You asked to replace only the UI screenshots at the end of MEMS_Final_Report with the new UI. | step 8 commit |
 | 2026-12-09 | 10 | 85 tests pass; Edge and Chrome: 150 page views each, no problems; full scenario and behaviour checks pass on the test server; load test with 5,000 devices, 50,000 requests, 50 users: slowest page 1.4 s. Test server moved to port 8011 (8001 was taken by another `php artisan serve`) and must be started with full paths. Scenario script now uses an image inside tools. | step 10 commit |
+| 2026-12-09 | Report | As you asked, only the 13 Appendix A screenshots in docs/MEMS_Final_Report.docx were replaced with the new UI; every other part of the file is byte for byte unchanged (checked). Backup of the previous file in the scratchpad. PDF exported again from Word. | not in Git (report files stay uncommitted) |
+| 2026-12-09 | 11 (part) | README design section updated (Clinical calm, DESIGN.md, 6-month line, Schibsted Grotesk). | step 11 commit |
