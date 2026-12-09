@@ -1,5 +1,5 @@
 const fs = require('fs');
-const src = fs.readFileSync('./blade.js', 'utf8').replace('127.0.0.1:8000', '127.0.0.1:8001');
+const src = fs.readFileSync('./blade.js', 'utf8').replace('127.0.0.1:8000', '127.0.0.1:8011');
 fs.writeFileSync('./blade1.js', src);
 const { start, as } = require('./blade1');
 
@@ -32,7 +32,7 @@ const { start, as } = require('./blade1');
     console.log('hidden for free device:', await f.$eval('#already-reported', (e) => getComputedStyle(e).display));
     await f.type('#description', '<b>No image</b> on the screen');
     await f.click('#device_unusable');
-    await (await f.$('#photos')).uploadFile('new/phone.png', 'blade.js');
+    await (await f.$('#photos')).uploadFile('m/admin-users.png', 'blade.js');
     await f.waitForSelector('.photos figure');
     console.log('photo check:', await text(f, '[data-photo-error]'), '| previews', (await f.$$('.photos figure')).length);
     await press(f, 'Send request'); await say(f, 'report sent');
@@ -77,7 +77,7 @@ const { start, as } = require('./blade1');
     // Officer: device, schedule, part
     await o.open('equipment/create'); await noNative(o); await press(o, 'Save'); await say(o, 'empty device');
     await o.type('#asset_code', 'EQ-9001'); await o.type('#name', 'Test Pump'); await pick(o, '#department_id', 'ICU'); await o.select('#importance', 'Low');
-    await (await o.$('#photo')).uploadFile('new/phone.png'); await press(o, 'Save'); await say(o, 'device saved');
+    await (await o.$('#photo')).uploadFile('m/admin-users.png'); await press(o, 'Save'); await say(o, 'device saved');
     console.log('device photo', await o.$eval('.device-photo', (i) => i.naturalWidth > 0));
     await o.open('schedules/create'); await pick(o, '#equipment_id', 'EQ-9001'); await o.type('#title', 'Yearly check');
     await o.$eval('#next_due_date', (e) => { e.value = '2027-01-10'; }); await pick(o, '#assigned_technician_id', 'M. Omar'); await press(o, 'Save'); await say(o, 'schedule saved');

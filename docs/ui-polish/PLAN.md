@@ -92,7 +92,7 @@ section 5 that the step names, commit, and update PROGRESS.md.
   notifications, change password.
 - [x] **9. Details pass** — hover, pressed and busy states, transitions (switched off for
   reduced motion), consistent spacing, long names and empty data, Arabic text in fields.
-- [ ] **10. Full verification** — all checks in section 5. Fix everything found.
+- [x] **10. Full verification** — all checks in section 5. Fix everything found.
 - [ ] **11. Hand over — STOP for your approval.** Before and after screenshots side by side;
   update README design section; regenerate the report screenshots (Appendix A) and the
   Word report with tools/report. Merge to `main` only when you say so.
@@ -104,7 +104,7 @@ section 5 that the step names, commit, and update PROGRESS.md.
 | Automated tests | `php artisan test` | 85 pass |
 | Code style | `vendor/bin/pint --test` | passes |
 | Every page, every role | `node tools/checks/crawl2.js` (Edge) and `node tools/report/screens.js` (Chrome check part) | no errors, no sideways scrolling, every field labelled, contrast AA |
-| Full scenario through the forms | test server on port 8001 fixed to `mems_test` (tools/checks/test-server-router.php), then `node tools/checks/scenario2.js` | script prints "on mems_test" first and finishes; demo data counts unchanged |
+| Full scenario through the forms | test server on port 8011 fixed to `mems_test` (tools/checks/test-server-router.php), then `node tools/checks/scenario2.js` | script prints "on mems_test" first and finishes; demo data counts unchanged |
 | Behaviour | `node tools/checks/behave.js` (same test server) | confirm window, double click, messages, keyboard all pass |
 | Speed | load test from README "Performance check" on `mems_test` | slowest page under 3 s with 50 users |
 | Visual review | screenshots compared with `docs/ui-polish/before/` | you approve |
