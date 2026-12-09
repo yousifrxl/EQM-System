@@ -88,9 +88,9 @@ section 5 that the step names, commit, and update PROGRESS.md.
 - [x] **6. Pages, batch B** — report a fault, review and assign, repair page, repairs list.
 - [x] **7. Pages, batch C** — equipment list, device record, device form, preventive list,
   schedule page and form, spare parts list and form.
-- [ ] **8. Pages, batch D** — reports and the print page, users, departments, audit log,
+- [x] **8. Pages, batch D** — reports and the print page, users, departments, audit log,
   notifications, change password.
-- [ ] **9. Details pass** — hover, pressed and busy states, transitions (switched off for
+- [x] **9. Details pass** — hover, pressed and busy states, transitions (switched off for
   reduced motion), consistent spacing, long names and empty data, Arabic text in fields.
 - [ ] **10. Full verification** — all checks in section 5. Fix everything found.
 - [ ] **11. Hand over — STOP for your approval.** Before and after screenshots side by side;

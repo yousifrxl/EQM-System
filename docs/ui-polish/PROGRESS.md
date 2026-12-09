@@ -1,6 +1,6 @@
 # UI polish: progress log
 
-**Next step:** 8. Pages batch D: reports and print page, users, departments, audit log, notifications, change password.
+**Next step:** 10. Full verification (tests, Edge and Chrome page checks, scenario and behaviour on the 8001 test server, load test), then replace ONLY the 13 Appendix A screenshots in docs/MEMS_Final_Report.docx (your request: keep everything else as it is), then step 11.
 
 **Branch:** `polished-ui`. The approved fallback design is on `main`.
 
@@ -21,3 +21,4 @@ and add a row below with the commit.
 | 2026-12-09 | 5 | Request list and request page show the 6-month line; dates no longer space out commas. 85 tests pass; 150 page views at 3 widths, 5 roles: no errors, no sideways scroll, contrast AA. | step 5 commit |
 | 2026-12-09 | 6 | You approved batch A. Review and repair pages show the device's 6-month line in the right column; repairs list shows it per row; fault form has a one-line introduction. | step 6 commit |
 | 2026-12-09 | 7 | Equipment list shows the 6-month line per device; device record opens with a full-width 6-month line with dates. Tabular figures removed everywhere (this font spaces out full stops and commas with them). | step 7 commit |
+| 2026-12-09 | 8, 9 | Reports, users, departments, audit log, notifications and password pages checked in the new style; no layout changes needed. Details pass covered by the earlier steps (focus, busy, reduced motion already in place). You asked to replace only the UI screenshots at the end of MEMS_Final_Report with the new UI. | step 8 commit |
