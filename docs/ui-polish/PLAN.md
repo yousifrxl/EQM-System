@@ -83,7 +83,7 @@ section 5 that the step names, commit, and update PROGRESS.md.
   rows, status and priority marks, tabs, filters, pager, messages, confirm window, empty
   states, the signature element from step 1. *Done when:* a component sample page
   (`docs/ui-polish/samples/components.html`) shows every component in every state.
-- [ ] **5. Pages, batch A — STOP for your check.** Start page (Today), Overview, request
+- [x] **5. Pages, batch A — STOP for your check.** Start page (Today), Overview, request
   list, request page. *Done when:* you approve the look on real data.
 - [ ] **6. Pages, batch B** — report a fault, review and assign, repair page, repairs list.
 - [ ] **7. Pages, batch C** — equipment list, device record, device form, preventive list,

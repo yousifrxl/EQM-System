@@ -4,6 +4,7 @@
     $viewer = auth()->user();
     $device = $request->equipment;
     $task = $request->currentTask;
+    $pulse = app(App\Services\MaintenancePulse::class)->for([$device->id])[$device->id] ?? [];
 @endphp
 <x-layout :title="$device->title()" :subtitle="$request->request_no">
     <x-slot:state><x-request-status :request="$request" /></x-slot>
@@ -51,6 +52,7 @@
                 <x-fact label="Device">@if ($viewer->hasRole(Role::DepartmentStaff)){{ $device->asset_code }}@else<a href="{{ route('equipment.show', $device) }}">{{ $device->asset_code }}</a>@endif</x-fact>
                 <x-fact label="Reported">{{ $request->reporter->full_name }}, {{ $request->reported_at->format('j M Y, H:i') }}</x-fact>
             </dl>
+            <div class="aside-pulse"><p class="quiet">This device, last 6 months</p><x-pulse :events="$pulse" /><x-pulse-key /></div>
         </aside>
         <div>
             @can('respond', $request)

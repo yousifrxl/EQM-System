@@ -148,6 +148,9 @@ h2 a { margin-left: auto; font-size: 13.5px; font-weight: 500; letter-spacing: 0
 .pulse-key span { display: inline-flex; align-items: center; gap: 7px; }
 .pulse-key i { position: static; margin: 0; flex: none; }
 tr.past .pulse { opacity: .6; }
+.aside-pulse { padding-bottom: 14px; }
+.aside-pulse p { margin: 0; font-size: 13px; }
+.aside-pulse .pulse-key { flex-direction: column; gap: 4px; }
 
 /* Status: the shape of the mark differs as well as its colour (NFR-09) */
 .status { display: inline-flex; align-items: baseline; gap: 7px; white-space: nowrap; }
@@ -239,7 +242,7 @@ aside dt { font-size: 13px; }
 .progress-dates .reached { color: var(--ink); }
 .progress-dates [aria-current] { font-weight: 600; }
 .progress-dates [aria-current]::after { box-shadow: 0 0 0 4px #d6e4f8; }
-.progress-dates span { display: block; font-size: 13px; font-weight: 400; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.progress-dates span { display: block; font-size: 13px; font-weight: 400; color: var(--quiet); }
 .photos { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; }
 .photos:empty { display: none; }
 .photos img { height: 120px; border-radius: var(--round); border: 1px solid var(--rule); }

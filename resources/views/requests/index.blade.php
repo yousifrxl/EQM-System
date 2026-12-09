@@ -1,4 +1,5 @@
 @php($isStaff = auth()->user()->hasRole(App\Enums\Role::DepartmentStaff))
+@php($pulse = app(App\Services\MaintenancePulse::class)->for($requests->pluck('equipment_id')))
 <x-layout title="Requests" :subtitle="$isStaff ? auth()->user()->department?->name : null">
     @if ($isStaff)
         <x-slot:actions><a class="button main" href="{{ route('requests.create') }}">Report a fault</a></x-slot>
@@ -21,7 +22,7 @@
             <tbody>
             @foreach ($requests as $item)
                 <tr @class(['past' => $item->status === App\Enums\RequestStatus::Closed])>
-                    <td class="fixed"><x-cell :title="$item->equipment->title()" :href="route('requests.show', $item)" :sub="[$item->request_no, $isStaff ? $item->equipment->asset_code : $item->equipment->department->name]" /></td>
+                    <td class="fixed"><x-cell :title="$item->equipment->title()" :href="route('requests.show', $item)" :sub="[$item->request_no, $isStaff ? $item->equipment->asset_code : $item->equipment->department->name]" :pulse="$pulse[$item->equipment_id] ?? []" /></td>
                     <td class="long">{{ Str::limit($item->description, 120) }}</td>
                     <td><x-priority :request="$item" /></td>
                     <td><x-request-status :request="$item" /></td>
@@ -31,6 +32,7 @@
             @endforeach
             </tbody>
         </table></div>
+        <x-pulse-key />
     @endif
     {{ $requests->links() }}
 </x-layout>
