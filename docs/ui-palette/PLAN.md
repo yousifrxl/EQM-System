@@ -49,7 +49,7 @@ doing, the details — and uses your palette with clear status colours.
 - [x] 2. Cards, page purpose sentences, section descriptions, list cards
 - [x] 3. Today and Overview summary cards; record pages; forms
 - [x] 4. Checks: tests, every page in Edge and Chrome at 3 widths, contrast
-- [ ] 5. Screenshots; STOP for your check; merge to main only when you approve
+- [x] 5. Screenshots; STOP for your check; merge to main only when you approve
 
 ## Resume after a shutdown
 
