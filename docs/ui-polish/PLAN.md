@@ -79,7 +79,7 @@ section 5 that the step names, commit, and update PROGRESS.md.
   of every text/background pair checked against WCAG AA.
 - [x] **3. Frame** — side menu, top strip, page header, footer, sign-in and error pages.
   *Done when:* frame works for all five roles at 1280, 768 and 390 px.
-- [ ] **4. Components** — buttons, fields, select, file upload, checkbox, tables and list
+- [x] **4. Components** — buttons, fields, select, file upload, checkbox, tables and list
   rows, status and priority marks, tabs, filters, pager, messages, confirm window, empty
   states, the signature element from step 1. *Done when:* a component sample page
   (`docs/ui-polish/samples/components.html`) shows every component in every state.
