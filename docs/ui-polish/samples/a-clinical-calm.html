@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample A: Clinical calm</title>
+<style>
+@import "../../../tools/node_modules/@fontsource/schibsted-grotesk/400.css";
+@import "../../../tools/node_modules/@fontsource/schibsted-grotesk/500.css";
+@import "../../../tools/node_modules/@fontsource/schibsted-grotesk/700.css";
+:root {
+  --paper: #f7f5f0; --white: #fff; --ink: #172033; --quiet: #5d6573; --rule: #e4e0d7; --side: #efece4;
+  --blue: #2f4bb3; --blue-soft: #e9ecf8; --clay: #b3432b; --clay-soft: #f8e9e4; --green: #2d6a4f;
+  --r: 8px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 "Schibsted Grotesk", system-ui, sans-serif; }
+a { color: inherit; text-decoration: none; }
+.frame { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+.side { background: var(--side); padding: 22px 14px; display: flex; flex-direction: column; border-right: 1px solid var(--rule); }
+.mark { display: flex; align-items: center; gap: 10px; padding: 0 8px 26px; }
+.mark i { width: 30px; height: 30px; border-radius: 9px; background: var(--ink); display: grid; place-items: center; }
+.mark i::before { content: ""; width: 12px; height: 12px; border: 2.5px solid #fff; border-radius: 50%; border-right-color: transparent; }
+.mark b { display: block; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
+.mark span { font-size: 12.5px; color: var(--quiet); }
+nav a { display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 7px; color: #3d4555; margin-bottom: 2px; }
+nav a[aria-current] { background: var(--white); color: var(--ink); font-weight: 500; box-shadow: 0 1px 0 var(--rule); }
+nav a em { font-style: normal; font-size: 12.5px; color: var(--quiet); }
+.me { margin-top: auto; padding: 12px 10px 0; border-top: 1px solid var(--rule); font-size: 14px; }
+.me span { display: block; color: var(--quiet); font-size: 12.5px; }
+main { padding: 40px 56px 56px; max-width: 1120px; }
+.kicker { font-size: 13px; font-weight: 500; letter-spacing: .04em; color: var(--quiet); margin: 0 0 6px; }
+h1 { font-size: 40px; line-height: 1.1; letter-spacing: -.025em; font-weight: 700; margin: 0 0 16px; }
+.brief { font-size: 19px; line-height: 1.55; color: #2c3445; max-width: 62ch; margin: 0 0 44px; }
+.brief a { font-weight: 500; color: var(--ink); border-bottom: 2px solid var(--blue-soft); }
+.brief a.alert { border-color: var(--clay-soft); color: var(--clay); }
+section { margin-bottom: 44px; }
+h2 { display: flex; align-items: baseline; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--quiet); margin: 0 0 6px; padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
+h2 small { margin-left: auto; font-weight: 500; letter-spacing: 0; font-size: 13.5px; }
+h2 small a { color: var(--blue); }
+.row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.5fr) 150px; gap: 8px 28px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.row:hover { background: linear-gradient(90deg, transparent, #fff 6%, #fff 94%, transparent); }
+.dev b { display: block; font-weight: 500; font-size: 16px; }
+.dev small { color: var(--quiet); font-size: 13px; font-variant-numeric: tabular-nums; }
+.fault { color: #2c3445; }
+.state { justify-self: end; text-align: right; font-size: 14px; }
+.state small { display: block; color: var(--quiet); font-size: 12.5px; }
+.state .due { color: var(--clay); font-weight: 700; }
+/* The signature: six months of this device's maintenance on one line */
+.pulse { display: block; position: relative; height: 18px; margin-top: 9px; max-width: 260px; }
+.pulse::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 1px; background: #cfcabf; }
+.pulse i { position: absolute; top: 4px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: var(--ink); }
+.pulse i.open { background: var(--paper); border: 2px solid var(--clay); }
+.pulse i.check { border-radius: 2px; transform: rotate(45deg) scale(.85); background: var(--green); }
+.pulse u { position: absolute; right: -2px; top: -3px; font-size: 11px; color: var(--quiet); text-decoration: none; transform: translateX(100%); padding-left: 8px; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: var(--quiet); margin: 10px 0 0; }
+.key span { display: inline-flex; align-items: center; gap: 6px; }
+.key i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+.key i.open { background: var(--paper); border: 2px solid var(--clay); }
+.key i.check { border-radius: 2px; transform: rotate(45deg) scale(.85); background: var(--green); }
+.two { display: grid; grid-template-columns: 1fr 1.3fr; gap: 0 56px; }
+dl.figs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 24px; margin: 16px 0 0; }
+dl.figs div { border-left: 2px solid var(--rule); padding-left: 14px; }
+dl.figs dd { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+dl.figs dt { color: var(--quiet); font-size: 13.5px; }
+.bars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; align-items: end; height: 150px; margin-top: 22px; border-bottom: 1px solid var(--ink); }
+.bars span { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font-size: 13px; font-weight: 500; }
+.bars span::after { content: ""; display: block; width: 100%; max-width: 34px; height: var(--h); background: var(--ink); border-radius: 4px 4px 0 0; margin-top: 4px; }
+.bars span:last-child::after { background: var(--blue); }
+.months { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; text-align: center; font-size: 12.5px; color: var(--quiet); padding-top: 6px; }
+footer { color: var(--quiet); font-size: 12px; margin-top: 40px; }
+.menu { display: none; }
+@media (max-width: 900px) {
+  .frame { display: block; }
+  .side { flex-direction: row; align-items: center; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--rule); }
+  .mark { padding: 0; } .side nav, .me { display: none; }
+  .menu { display: block; margin-left: auto; font-weight: 500; }
+  main { padding: 26px 18px 40px; }
+  h1 { font-size: 30px; } .brief { font-size: 17px; margin-bottom: 34px; }
+  .row { grid-template-columns: 1fr auto; } .fault { grid-column: 1 / -1; grid-row: 2; }
+  .state { grid-row: 1; grid-column: 2; }
+  .two { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="frame">
+  <aside class="side">
+    <div class="mark"><i></i><div><b>General Hospital</b><span>Equipment maintenance</span></div></div>
+    <nav>
+      <a href="#" aria-current="page">Today</a>
+      <a href="#">Requests <em>4 open</em></a>
+      <a href="#">Equipment <em>13</em></a>
+      <a href="#">Preventive <em>2 late</em></a>
+      <a href="#">Parts</a>
+      <a href="#">Reports</a>
+    </nav>
+    <div class="me">H. Faraj<span>Maintenance Officer</span></div>
+    <span class="menu">Menu</span>
+  </aside>
+  <main>
+    <p class="kicker">WEDNESDAY 9 DECEMBER</p>
+    <h1>Today</h1>
+    <p class="brief"><a href="#">2 requests</a> are waiting for review, <a class="alert" href="#">2 preventive checks</a> are overdue, <a href="#">1 repair</a> is ready to close and <a class="alert" href="#">2 parts</a> are running low.</p>
+
+    <section>
+      <h2>REQUESTS TO REVIEW <small><a href="#">All open requests</a></small></h2>
+      <a class="row" href="#"><span class="dev"><b>Infusion Pump IP-9</b><small>REQ-2026-0024 · EQ-0102 · Surgery</small>
+        <span class="pulse" aria-label="Last 6 months: fault on 18 Oct, repaired; fault now open"><i style="left:58%"></i><i class="open" style="left:99%"></i></span></span>
+        <span class="fault">Pump stops after ten minutes and shows error E4.</span>
+        <span class="state">Under review<small>Reported 8 Dec</small></span></a>
+      <a class="row" href="#"><span class="dev"><b>Ventilator V-204</b><small>REQ-2026-0025 · EQ-0046 · ICU</small>
+        <span class="pulse" aria-label="Last 6 months: fault on 16 Sep, repaired; fault now open"><i style="left:43%"></i><i class="open" style="left:99%"></i></span></span>
+        <span class="fault">Screen flickers when the arm is moved.</span>
+        <span class="state">Submitted<small>Reported 8 Dec</small></span></a>
+      <p class="key"><span><i class="open"></i>Open fault</span><span><i></i>Repaired fault</span><span><i class="check"></i>Preventive check</span><span>Line = last 6 months</span></p>
+    </section>
+
+    <section>
+      <h2>OVERDUE PREVENTIVE WORK <small><a href="#">Preventive schedule</a></small></h2>
+      <a class="row" href="#"><span class="dev"><b>ECG EC-33</b><small>EQ-0133 · Cardiology</small>
+        <span class="pulse"><i style="left:12%"></i><i class="check" style="left:2%"></i><i style="left:84%"></i><i class="open" style="left:96%"></i></span></span>
+        <span class="fault">Calibration check, every 180 days · A. Salem</span>
+        <span class="state"><span class="due">Due 1 Dec</span><small>8 days overdue</small></span></a>
+      <a class="row" href="#"><span class="dev"><b>Anesthesia Machine AN-3</b><small>EQ-0110 · Surgery</small>
+        <span class="pulse"><i style="left:24%"></i><i class="check" style="left:66%"></i></span></span>
+        <span class="fault">Leak and alarm test, every 60 days · M. Omar</span>
+        <span class="state"><span class="due">Due 6 Dec</span><small>3 days overdue</small></span></a>
+    </section>
+
+    <section>
+      <h2>READY TO CLOSE</h2>
+      <a class="row" href="#"><span class="dev"><b>Patient Monitor PM-7</b><small>REQ-2026-0021 · EQ-0051 · ICU</small>
+        <span class="pulse"><i style="left:4%"></i><i style="left:97%"></i></span></span>
+        <span class="fault">Alarm volume is too low to hear. <em style="color:var(--quiet);font-style:normal">Speaker replaced, tested.</em></span>
+        <span class="state" style="color:var(--green);font-weight:500">Repaired<small>by M. Omar, 3 Dec</small></span></a>
+    </section>
+
+    <div class="two">
+      <section>
+        <h2>EQUIPMENT NOW</h2>
+        <dl class="figs">
+          <div><dd>10</dd><dt>of 13 operational</dt></div>
+          <div><dd>2</dd><dt>out of service</dt></div>
+          <div><dd>4</dd><dt>open faults</dt></div>
+          <div><dd>2.7 h</dd><dt>average repair since July</dt></div>
+        </dl>
+      </section>
+      <section>
+        <h2>FAULTS PER MONTH</h2>
+        <div class="bars"><span style="--h:80%">4</span><span style="--h:60%">3</span><span style="--h:80%">4</span><span style="--h:80%">4</span><span style="--h:60%">3</span><span style="--h:100%">5</span></div>
+        <div class="months"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+      </section>
+    </div>
+    <footer>This system records maintenance information only. It does not replace technical inspection, calibration, repair or safety approval by qualified personnel.</footer>
+  </main>
+</div>
+</body>
+</html>

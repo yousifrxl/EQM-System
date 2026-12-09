@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample B: Control room</title>
+<style>
+@import "../../../tools/node_modules/@fontsource/ibm-plex-sans/400.css";
+@import "../../../tools/node_modules/@fontsource/ibm-plex-sans/500.css";
+@import "../../../tools/node_modules/@fontsource/ibm-plex-sans/600.css";
+@import "../../../tools/node_modules/@fontsource/ibm-plex-mono/400.css";
+@import "../../../tools/node_modules/@fontsource/ibm-plex-mono/500.css";
+:root {
+  --night: #0d1626; --night-2: #16223a; --line-dark: #26344e; --dim: #93a1b8;
+  --page: #f1f3f6; --white: #fff; --ink: #121a29; --quiet: #5a6577; --rule: #dfe3ea;
+  --amber: #f0a43a; --red: #c8382c; --red-soft: #fbeceb; --green: #1f7a4d; --blue: #2c5fd4;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14.5px/1.5 "IBM Plex Sans", system-ui, sans-serif; }
+a { color: inherit; text-decoration: none; }
+.mono { font-family: "IBM Plex Mono", monospace; }
+.frame { display: grid; grid-template-columns: 212px 1fr; min-height: 100vh; }
+.side { background: var(--night); color: #dbe3ef; padding: 20px 12px; display: flex; flex-direction: column; }
+.mark { padding: 0 10px 24px; font-weight: 600; letter-spacing: .01em; }
+.mark span { display: block; font: 500 11px/1.6 "IBM Plex Mono", monospace; color: var(--dim); letter-spacing: .08em; }
+nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 6px; color: #b9c5d6; }
+nav a::before { content: ""; width: 6px; height: 6px; border-radius: 1px; background: #3a4a66; }
+nav a[aria-current] { background: var(--night-2); color: #fff; }
+nav a[aria-current]::before { background: var(--amber); }
+nav b { margin-left: auto; font: 500 12px "IBM Plex Mono", monospace; color: var(--amber); }
+.me { margin-top: auto; padding: 14px 10px 0; border-top: 1px solid var(--line-dark); font-size: 13.5px; }
+.me span { display: block; color: var(--dim); font-size: 12px; }
+.board { background: var(--night); color: #fff; padding: 26px 36px 0; border-left: 1px solid var(--line-dark); }
+.board header { display: flex; align-items: baseline; gap: 16px; }
+.board h1 { margin: 0; font-size: 24px; font-weight: 600; }
+.board time { font: 500 13px "IBM Plex Mono", monospace; color: var(--dim); letter-spacing: .04em; }
+.counters { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 22px; border-top: 1px solid var(--line-dark); }
+.counters a { padding: 16px 18px 20px; border-right: 1px solid var(--line-dark); position: relative; }
+.counters a:last-child { border-right: 0; }
+.counters b { display: block; font: 500 44px/1 "IBM Plex Mono", monospace; letter-spacing: -.03em; }
+.counters span { display: block; margin-top: 8px; color: var(--dim); font-size: 13px; }
+.counters .hot b { color: var(--amber); }
+.counters .zero b { color: #4a5a76; }
+.counters a:hover { background: var(--night-2); }
+.counters .hot::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--amber); }
+.content { padding: 28px 36px 48px; max-width: 1160px; }
+.panel { background: var(--white); border: 1px solid var(--rule); border-radius: 8px; margin-bottom: 22px; }
+.panel h2 { display: flex; align-items: center; gap: 10px; margin: 0; padding: 14px 18px; font-size: 14.5px; font-weight: 600; border-bottom: 1px solid var(--rule); }
+.panel h2 .n { font: 500 12px "IBM Plex Mono", monospace; background: var(--page); border-radius: 4px; padding: 1px 7px; }
+.panel h2 a { margin-left: auto; font-weight: 500; font-size: 13px; color: var(--blue); }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; font-size: 12px; color: var(--quiet); padding: 10px 18px 8px; letter-spacing: .02em; }
+td { padding: 12px 18px; border-top: 1px solid var(--rule); vertical-align: top; }
+tr:hover td { background: #f8f9fb; }
+td b { font-weight: 500; }
+td small { display: block; color: var(--quiet); font-size: 12.5px; }
+.code { font: 500 12.5px "IBM Plex Mono", monospace; color: var(--quiet); }
+.tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 2px solid currentColor; }
+.tag.review { color: var(--blue); } .tag.new { color: var(--quiet); }
+.tag.done { color: var(--green); } .tag.done::before { background: currentColor; }
+.late { color: var(--red); font-weight: 600; }
+.late small { color: var(--red); font-weight: 400; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.spark { padding: 16px 18px 18px; }
+.spark svg { width: 100%; height: 120px; display: block; }
+.stock { padding: 6px 18px 16px; }
+.meter { display: grid; grid-template-columns: 1fr 120px 52px; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.meter:first-child { border-top: 0; }
+.meter i { height: 8px; border-radius: 4px; background: var(--page); position: relative; overflow: hidden; }
+.meter i::after { content: ""; position: absolute; inset: 0; width: var(--w); background: var(--amber); border-radius: 4px; }
+.meter i.empty::after { background: var(--red); }
+footer { color: var(--quiet); font-size: 12px; margin-top: 18px; }
+.menu { display: none; }
+@media (max-width: 900px) {
+  .frame { display: block; }
+  .side { flex-direction: row; align-items: center; padding: 12px 18px; }
+  .mark { padding: 0; } .side nav, .me { display: none; }
+  .menu { display: block; margin-left: auto; color: #fff; }
+  .board { padding: 20px 18px 0; border-left: 0; }
+  .counters { grid-template-columns: repeat(2, 1fr); }
+  .counters a:nth-child(2n) { border-right: 0; } .counters a { border-bottom: 1px solid var(--line-dark); }
+  .counters b { font-size: 34px; }
+  .content { padding: 20px 12px 40px; }
+  .grid2 { grid-template-columns: 1fr; }
+  .hide-s { display: none; }
+  td, th { padding-left: 12px; padding-right: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="frame">
+  <aside class="side">
+    <div class="mark">General Hospital<span>MEMS · MAINTENANCE</span></div>
+    <nav>
+      <a href="#" aria-current="page">Today</a>
+      <a href="#">Requests <b>4</b></a>
+      <a href="#">Equipment</a>
+      <a href="#">Preventive <b>2</b></a>
+      <a href="#">Parts <b>2</b></a>
+      <a href="#">Reports</a>
+    </nav>
+    <div class="me">H. Faraj<span>Maintenance Officer</span></div>
+    <span class="menu">Menu</span>
+  </aside>
+  <div>
+    <section class="board">
+      <header><h1>Today</h1><time>WED 09 DEC 2026 · 08:40</time></header>
+      <div class="counters">
+        <a href="#" class="hot"><b>2</b><span>To review</span></a>
+        <a href="#" class="zero"><b>0</b><span>Late repairs</span></a>
+        <a href="#" class="hot"><b>2</b><span>Overdue checks</span></a>
+        <a href="#"><b>1</b><span>To close</span></a>
+        <a href="#" class="hot"><b>2</b><span>Low stock</span></a>
+      </div>
+    </section>
+    <div class="content">
+      <div class="panel">
+        <h2>Requests to review <span class="n">2</span><a href="#">All open requests</a></h2>
+        <table>
+          <tr><th>Request</th><th>Device</th><th class="hide-s">Fault</th><th>Status</th></tr>
+          <tr><td class="code">0024</td><td><b>Infusion Pump IP-9</b><small>EQ-0102 · Surgery</small></td><td class="hide-s">Pump stops after ten minutes and shows error E4.</td><td><span class="tag review">Under review</span></td></tr>
+          <tr><td class="code">0025</td><td><b>Ventilator V-204</b><small>EQ-0046 · ICU</small></td><td class="hide-s">Screen flickers when the arm is moved.</td><td><span class="tag new">Submitted</span></td></tr>
+        </table>
+      </div>
+      <div class="panel">
+        <h2>Overdue preventive work <span class="n">2</span><a href="#">Schedule</a></h2>
+        <table>
+          <tr><th>Device</th><th class="hide-s">Work</th><th class="hide-s">Technician</th><th>Was due</th></tr>
+          <tr><td><b>ECG EC-33</b><small>EQ-0133 · Cardiology</small></td><td class="hide-s">Calibration check</td><td class="hide-s">A. Salem</td><td class="late">1 Dec<small>8 days overdue</small></td></tr>
+          <tr><td><b>Anesthesia Machine AN-3</b><small>EQ-0110 · Surgery</small></td><td class="hide-s">Leak and alarm test</td><td class="hide-s">M. Omar</td><td class="late">6 Dec<small>3 days overdue</small></td></tr>
+        </table>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <h2>Low stock <span class="n">2</span><a href="#">Parts</a></h2>
+          <div class="stock">
+            <div class="meter"><span><b>Power board X-Ray</b><small class="code">PB-31</small></span><i class="empty" style="--w:50%"></i><span class="mono">1 / 2</span></div>
+            <div class="meter"><span><b>ECG lead set</b><small class="code">EL-3</small></span><i style="--w:100%"></i><span class="mono">6 / 6</span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Faults per month</h2>
+          <div class="spark">
+            <svg viewBox="0 0 300 120" aria-label="Faults per month: Jul 4, Aug 3, Sep 4, Oct 4, Nov 3, Dec 5">
+              <g stroke="#dfe3ea"><line x1="0" x2="300" y1="20" y2="20"/><line x1="0" x2="300" y1="60" y2="60"/><line x1="0" x2="300" y1="100" y2="100"/></g>
+              <polyline fill="none" stroke="#121a29" stroke-width="2" points="20,36 72,52 124,36 176,36 228,52 280,20"/>
+              <g fill="#121a29"><circle cx="20" cy="36" r="3.5"/><circle cx="72" cy="52" r="3.5"/><circle cx="124" cy="36" r="3.5"/><circle cx="176" cy="36" r="3.5"/><circle cx="228" cy="52" r="3.5"/></g>
+              <circle cx="280" cy="20" r="5" fill="#f0a43a" stroke="#121a29" stroke-width="2"/>
+              <g font-family="IBM Plex Mono" font-size="11" fill="#5a6577" text-anchor="middle"><text x="20" y="116">JUL</text><text x="72" y="116">AUG</text><text x="124" y="116">SEP</text><text x="176" y="116">OCT</text><text x="228" y="116">NOV</text><text x="280" y="116">DEC</text><text x="280" y="11" fill="#121a29">5</text></g>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <footer>This system records maintenance information only. It does not replace technical inspection, calibration, repair or safety approval by qualified personnel.</footer>
+    </div>
+  </div>
+</div>
+</body>
+</html>
