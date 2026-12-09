@@ -1,4 +1,4 @@
-@props(['title', 'subtitle' => null, 'kicker' => null])
+@props(['title', 'subtitle' => null, 'kicker' => null, 'intro' => null])
 @php
     $user = auth()->user();
     $unread = $user->notifications()->unread()->count();
@@ -37,10 +37,11 @@
     <div class="side offcanvas-lg offcanvas-start" id="menu" tabindex="-1" aria-label="Menu">
         <div class="side-inner">
             <a class="name" href="{{ route('home') }}"><i class="mark" aria-hidden="true"></i><span>{{ config('mems.hospital') }}<small>Equipment maintenance</small></span></a>
+            <p class="menu-label">Menu</p>
             <nav aria-label="Main">
                 <ul>
                     @foreach ($menu as $route => [$label, $icon])
-                        <li><a href="{{ route($route) }}" @if ($route === $current) aria-current="page" @endif>{{ $label }}@if ($counts[$route] ?? null)<em>{{ $counts[$route] }}</em>@endif</a></li>
+                        <li><a href="{{ route($route) }}" @if ($route === $current) aria-current="page" @endif>{{ $label }}@if ($counts[$route] ?? null)<em @class(['hot' => str_ends_with($counts[$route], 'late')])>{{ $counts[$route] }}</em>@endif</a></li>
                     @endforeach
                 </ul>
             </nav>
@@ -68,6 +69,7 @@
                 @if ($subtitle)<p>{{ $subtitle }}</p>@endif
                 @isset($state){{ $state }}@endisset
                 @isset($actions)<div class="right">{{ $actions }}</div>@endisset
+                @if ($intro)<p class="intro">{{ $intro }}</p>@endif
             </div>
             {{ $slot }}
         </main>
