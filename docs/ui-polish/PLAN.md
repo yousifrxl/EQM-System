@@ -69,7 +69,7 @@ section 5 that the step names, commit, and update PROGRESS.md.
 - [x] **0. Prepare** — branch `polished-ui` already exists (created with this plan); tag the
   starting point `before-polish`; run `npm install` in `tools/`; take baseline screenshots of all pages (tools/report/screens.js) into
   `docs/ui-polish/before/`. *Done when:* branch and tag exist; 13 baseline images saved.
-- [ ] **1. Design direction — STOP for your choice.** Build the officer's start page in
+- [x] **1. Design direction — STOP for your choice.** Build the officer's start page in
   directions A, B and C as three static sample pages (`docs/ui-polish/samples/`), each at
   desktop and phone width. *Done when:* you pick one (or ask for changes) and DESIGN.md is
   written.
