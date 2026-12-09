@@ -289,7 +289,7 @@ aside dt { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-tran
 .stat.yellow::before { background: var(--yellow-mark); }
 .stat.blue::before { background: var(--blue-mark); }
 .stat.green::before { background: var(--green-mark); }
-.stat.zero b { color: var(--grey-mark); }
+.stat.zero b { color: var(--grey); }
 .side-by-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 0 24px; }
 dl.figs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 14px 0 0; }
 dl.figs > div { display: flex; flex-direction: column; padding: 14px 16px; border: 0; border-radius: 10px; background: var(--soft); }
