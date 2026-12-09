@@ -10,7 +10,8 @@
         </x-slot>
     @endif
     <div class="split">
-        <aside aria-label="Details">
+        <aside aria-labelledby="details-heading">
+            <h2 id="details-heading">Details</h2>
             <dl>
                 <x-fact label="Next due"><x-due :schedule="$schedule" /></x-fact>
                 <x-fact label="Repeats">Every {{ $schedule->interval_days }} days</x-fact>

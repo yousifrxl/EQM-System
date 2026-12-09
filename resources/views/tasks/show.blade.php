@@ -12,7 +12,8 @@
     @endunless
 
     <div class="split">
-        <aside aria-label="Details">
+        <aside aria-labelledby="details-heading">
+            <h2 id="details-heading">Details</h2>
             <dl>
                 <x-fact label="Priority"><x-priority :request="$request" /></x-fact>
                 <x-fact label="Finish by">@if ($task->target_completion_date)<span @class(['urgent' => $late])>{{ $task->target_completion_date->format('j M Y') }}{{ $late ? ', late' : '' }}</span>@endif</x-fact>

@@ -1,5 +1,5 @@
-@props(['title', 'work', 'all' => null, 'pulse' => [], 'key' => false])
-<x-work :title="$title" :work="$work" :all="$all">
+@props(['title', 'work', 'all' => null, 'pulse' => [], 'key' => false, 'hint' => null])
+<x-work :title="$title" :work="$work" :all="$all" :hint="$hint">
     <thead class="visually-hidden"><tr><th>Device</th><th>Fault</th><th>Status</th></tr></thead>
     <tbody>
     @foreach ($work['rows'] as $item)

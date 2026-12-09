@@ -4,21 +4,19 @@
     $count = fn (string $status) => $statuses->first(fn ($s) => $s['status']->value === $status)['count'] ?? 0;
     $late = fn ($date) => (int) $date->diffInDays(today());
 
-    // The sentence at the top: each part links to its list below; red for what is overdue.
-    // [count, words linked (one|many), verb (one|many), rest of the phrase, anchor, needs attention]
-    $parts = collect($isOfficer ? [
-        [$toReview['total'], 'request|requests', 'is|are', 'waiting for review', 'requests-to-review', false],
-        [$lateRepairs['total'], 'repair|repairs', 'is|are', 'late', 'late-repairs', true],
-        [$overdueWork['total'], 'preventive check|preventive checks', 'is|are', 'overdue', 'overdue-preventive-work', true],
-        [$toClose['total'], 'repair|repairs', 'is|are', 'ready to close', 'repaired-ready-to-close', false],
-        [$lowStock['total'], 'part|parts', 'is|are', 'running low', 'low-stock', true],
+    // Summary cards at the top: [number, title, what it means, list below, colour when not zero].
+    $stats = $isOfficer ? [
+        [$toReview['total'], 'To review', 'new requests waiting for your decision', 'requests-to-review', 'blue'],
+        [$lateRepairs['total'], 'Late repairs', 'past their finish-by date', 'late-repairs', 'red'],
+        [$overdueWork['total'], 'Overdue checks', 'preventive work past its due date', 'overdue-preventive-work', 'red'],
+        [$toClose['total'], 'Ready to close', 'repaired, waiting for confirmation', 'repaired-ready-to-close', 'green'],
+        [$lowStock['total'], 'Low stock', 'parts at or below their reorder level', 'low-stock', 'yellow'],
     ] : [
-        [$critical['total'], 'critical fault|critical faults', 'is|are', 'open', 'critical-faults', true],
-        [$overdueWork['total'], 'preventive check|preventive checks', 'is|are', 'overdue', 'overdue-preventive-work', true],
-    ])->filter(fn ($p) => $p[0] > 0)->values();
-    $pick = fn (string $pair, int $n) => explode('|', $pair)[$n === 1 ? 0 : 1];
-    $phrases = $parts->map(fn ($p) => '<a href="#'.$p[4].'"'.($p[5] ? ' class="hot"' : '').'>'.$p[0].' '.e($pick($p[1], $p[0])).'</a> '
-        .e($pick($p[2], $p[0]).' '.$p[3]));
+        [$critical['total'], 'Critical faults', 'open faults with Critical priority', 'critical-faults', 'red'],
+        [$overdueWork['total'], 'Overdue checks', 'preventive work past its due date', 'overdue-preventive-work', 'red'],
+        [$openFaults, 'Open faults', 'reported and not yet repaired', 'most-faults', 'blue'],
+        [$count('Operational'), 'Operational', 'of '.number_format($totalEquipment).' devices in use', 'equipment-now', 'green'],
+    ];
 
     // Devices on this page, for their 6-month lines (two queries in all).
     $devices = collect($isOfficer ? [$toReview['rows'], $toClose['rows']] : [$critical['rows']])->flatten()->pluck('equipment_id')
@@ -28,12 +26,15 @@
     $pulse = app(App\Services\MaintenancePulse::class)->for($devices);
 @endphp
 <x-layout :intro="$isOfficer ? 'What needs your attention today, and how the equipment is doing.' : 'Critical faults, overdue maintenance and the state of the hospital\'s equipment.'" :title="$isOfficer ? 'Today' : 'Overview'" :kicker="today()->format('l j F')">
-    {{-- Every phrase is built from fixed words and numbers; e() escapes the words. --}}
-    <p class="brief">@if ($phrases->isEmpty()){{ $isOfficer ? 'Nothing is waiting for you today.' : 'No critical faults are open and no preventive checks are overdue.' }}@else{!! $phrases->count() > 1 ? $phrases->slice(0, -1)->implode(', ').' and '.$phrases->last() : $phrases->first() !!}.@endif</p>
+    <nav class="stats" aria-label="Summary">
+        @foreach ($stats as [$n, $title, $meaning, $anchor, $tone])
+            <a @class(['stat', $tone => $n > 0, 'zero' => $n === 0]) href="#{{ $anchor }}"><b>{{ $n }}</b><span>{{ $title }}</span><small>{{ $meaning }}</small></a>
+        @endforeach
+    </nav>
 
     @if ($isOfficer)
-        <x-work-requests title="Requests to review" :work="$toReview" :all="route('requests.index', ['status' => 'open'])" :pulse="$pulse" key />
-        <x-work title="Late repairs" :work="$lateRepairs" :all="route('requests.index', ['status' => 'open'])">
+        <x-work-requests title="Requests to review" hint="Newly reported faults. Open one to set its priority and assign a technician." :work="$toReview" :all="route('requests.index', ['status' => 'open'])" :pulse="$pulse" key />
+        <x-work title="Late repairs" hint="Repairs still open after their finish-by date." :work="$lateRepairs" :all="route('requests.index', ['status' => 'open'])">
             <thead class="visually-hidden"><tr><th>Device</th><th>Technician</th><th>Finish by</th></tr></thead>
             <tbody>
             @foreach ($lateRepairs['rows'] as $task)
@@ -46,10 +47,10 @@
             </tbody>
         </x-work>
     @else
-        <x-work-requests title="Critical faults" :work="$critical" :pulse="$pulse" key />
+        <x-work-requests title="Critical faults" hint="Open faults that stop an important device from being used." :work="$critical" :pulse="$pulse" key />
     @endif
 
-    <x-work title="Overdue preventive work" :work="$overdueWork" :all="$isOfficer ? route('schedules.index', ['status' => 'Overdue']) : null">
+    <x-work title="Overdue preventive work" hint="Planned checks that should already have been done." :work="$overdueWork" :all="$isOfficer ? route('schedules.index', ['status' => 'Overdue']) : null">
         <thead class="visually-hidden"><tr><th>Device</th><th>Work</th><th>Was due</th></tr></thead>
         <tbody>
         @foreach ($overdueWork['rows'] as $schedule)
@@ -63,8 +64,8 @@
     </x-work>
 
     @if ($isOfficer)
-        <x-work-requests title="Repaired, ready to close" :work="$toClose" :all="route('requests.index', ['status' => 'Complete'])" :pulse="$pulse" />
-        <x-work title="Low stock" :work="$lowStock" :all="route('parts.index', ['low' => 1])">
+        <x-work-requests title="Repaired, ready to close" hint="The technician has finished. Check with the department and close the request." :work="$toClose" :all="route('requests.index', ['status' => 'Complete'])" :pulse="$pulse" />
+        <x-work title="Low stock" hint="Order these parts soon: stock is at or below the reorder level." :work="$lowStock" :all="route('parts.index', ['low' => 1])">
             <thead class="visually-hidden"><tr><th>Part</th><th>Stock</th></tr></thead>
             <tbody>
             @foreach ($lowStock['rows'] as $part)
@@ -78,8 +79,9 @@
     @endif
 
     <div class="side-by-side">
-        <section>
+        <section id="equipment-now">
             <h2>Equipment now</h2>
+            <p class="hint">How many devices are in each condition, and how long repairs take.</p>
             <dl class="figs">
                 <div><dd><a href="{{ route('equipment.index', ['status' => 'Operational']) }}">{{ $count('Operational') }}</a></dd><dt>of {{ number_format($totalEquipment) }} operational</dt></div>
                 <div><dd><a href="{{ route('equipment.index', ['status' => 'OutOfService']) }}">{{ $count('OutOfService') }}</a></dd><dt>out of service</dt></div>
@@ -89,6 +91,7 @@
         </section>
         <section>
             <h2>Faults per month</h2>
+            <p class="hint">Faults reported in each of the last six months.</p>
             <ol class="columns" aria-label="Faults per month">
                 @foreach ($faultsPerMonth as $month)
                     <li title="{{ $month['month']->format('F Y') }}: {{ $month['count'] }} {{ Str::plural('fault', $month['count']) }}"><b>{{ $month['count'] }}</b><i style="height: {{ round(120 * $month['count'] / $most) }}px"></i><span>{{ $month['month']->format('M') }}</span></li>
@@ -99,6 +102,7 @@
 
     <section id="most-faults">
         <h2>Most faults since {{ $since->format('j F') }}</h2>
+        <p class="hint">Devices that break down most often. Red marks 3 or more faults in 6 months.</p>
         @if ($mostFaults->isEmpty())
             <p class="none">No faults in this period.</p>
         @else

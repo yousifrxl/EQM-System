@@ -34,7 +34,11 @@
         @endcan
     </x-slot>
 
-    <x-progress :request="$request" />
+    <section>
+        <h2>Progress</h2>
+        <p class="hint">Each step this request has passed, with its date and time.</p>
+        <x-progress :request="$request" />
+    </section>
 
     @if ($request->wasRejected())
         <p class="message">Closed without a repair. Reason: {{ $request->latestLog?->note }}</p>
@@ -43,7 +47,8 @@
     @endif
 
     <div class="split">
-        <aside aria-label="Details">
+        <aside aria-labelledby="details-heading">
+            <h2 id="details-heading">Details</h2>
             <dl>
                 <x-fact label="Priority"><x-priority :request="$request" /></x-fact>
                 <x-fact label="Technician">{{ $task?->technician->full_name }}</x-fact>
