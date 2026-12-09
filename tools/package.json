@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "description": "Browser checks and report builder for MEMS. Not needed to run the system.",
+  "dependencies": {
+    "docx": "^9.5.1",
+    "pdfjs-dist": "4.10.38",
+    "puppeteer-core": "^24.0.0"
+  }
+}

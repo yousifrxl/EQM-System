@@ -23,3 +23,15 @@ Homestead.yaml
 Thumbs.db
 /backups
 /.claude
+
+# Browser checks and report builder (tools/README.md)
+/tools/node_modules
+/tools/checks/new
+/tools/checks/m
+/tools/report/shots
+/tools/report/pages
+/tools/report/*.png
+/tools/report/*.json
+/tools/report/*.docx
+/tools/report/*.pdf
+/tools/report/view.html
