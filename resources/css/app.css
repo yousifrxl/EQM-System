@@ -203,6 +203,14 @@ input[type=checkbox] { width: 17px; height: 17px; margin: 0; accent-color: var(-
 input[type=file] { max-width: 100%; color: var(--steel); }
 input[type=file]::file-selector-button { height: 38px; margin: 0 12px 0 0; padding: 0 16px; border: 1px solid #cbd3dd; border-radius: var(--round); background: #fff; color: var(--navy); font-weight: 500; }
 ::placeholder { color: #66727f !important; opacity: 1; }
+/* Password with an eye button that shows what was typed */
+.reveal { position: relative; }
+.reveal input { width: 100%; padding-right: 46px !important; }
+.reveal input::-ms-reveal { display: none; }
+.eye, .eye:hover { position: absolute; top: 4px; right: 4px; width: 34px; min-height: 0; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--steel); }
+.eye:hover { background: var(--soft); color: var(--navy); }
+.eye .hidden, .eye[aria-pressed=true] .shown { display: none; }
+.eye[aria-pressed=true] .hidden { display: block; }
 button, .button {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px; border: 1px solid #cbd3dd; border-radius: var(--round);
     background: #fff; color: var(--navy); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background var(--quick), border-color var(--quick);

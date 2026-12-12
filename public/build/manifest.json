@@ -48,7 +48,7 @@
     "src": "node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-ext-700-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-C4JD9rS3.css",
+    "file": "assets/app-DhCIzKb8.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -57,7 +57,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-CiBxs2bS.js",
+    "file": "assets/app-CC6oGGlk.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true
