@@ -2,6 +2,25 @@ import 'bootstrap/js/dist/offcanvas';
 import './photo-upload';
 import './review';
 
+// Password fields: the eye button shows or hides what was typed.
+document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-reveal]');
+    if (!button) {
+        return;
+    }
+    const input = document.getElementById(button.getAttribute('aria-controls'));
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.setAttribute('aria-pressed', String(show));
+    button.title = show ? 'Hide password' : 'Show password';
+    input.focus();
+});
+
+// A shown password is hidden again before the form is sent, so the browser treats it as a password.
+document.addEventListener('submit', (event) => {
+    event.target.querySelectorAll?.('[data-reveal][aria-pressed=true]').forEach((button) => button.click());
+}, true);
+
 // Forms: ask first when <form data-confirm="Question?">, then show that the button is working.
 // A form that is on its way is not sent twice.
 const dialog = document.getElementById('confirm');
